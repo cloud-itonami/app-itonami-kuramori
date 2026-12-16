@@ -17,25 +17,40 @@ import type {
 
 export namespace StorageSlot {
   export type PropertyKeys =
+    | 'aisle'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
     | 'hazmatZone'
-    | 'lastSlottingAt'
-    | 'occupancyStatus'
-    | 'slotId'
+    | 'occupancyPercent'
+    | 'ontologyVerificationState'
+    | 'replenishThreshold'
+    | 'repositoryAnchorId'
+    | 'slotCode'
     | 'updatedAt'
-    | 'validationDigest'
-    | 'velocityClass';
+    | 'validationDigest';
 
   export interface Links {
-    readonly slottedInventoryItem: $SingleLinkAccessor<InventoryItem>;
+    readonly occupyingItems: InventoryItem.ObjectSet;
     readonly storageSlot: $SingleLinkAccessor<InventoryItem>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'Aisle'
+     */
+    readonly aisle: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -75,21 +90,33 @@ export namespace StorageSlot {
     /**
      *   property status: active
      *
-     *   display name: 'LastSlottingAt'
+     *   display name: 'OccupancyPercent'
      */
-    readonly lastSlottingAt: $PropType['timestamp'] | undefined;
+    readonly occupancyPercent: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'OccupancyStatus'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly occupancyStatus: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SlotId'
+     *   display name: 'ReplenishThreshold'
      */
-    readonly slotId: $PropType['string'] | undefined;
+    readonly replenishThreshold: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SlotCode'
+     */
+    readonly slotCode: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -102,12 +129,6 @@ export namespace StorageSlot {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'VelocityClass'
-     */
-    readonly velocityClass: $PropType['string'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -138,7 +159,7 @@ export interface StorageSlot extends $ObjectTypeDefinition {
     strictProps: StorageSlot.StrictProps;
     requiredProps: 'entityId';
     apiName: 'StorageSlot';
-    description: 'A physical location in the racking system, assigned an ABC velocity class for slotting decisions.';
+    description: 'A physical location in the racking system assigned by the slotting engine.';
     displayName: 'Storage Slot';
     icon: {
       type: 'blueprint';
@@ -147,19 +168,31 @@ export interface StorageSlot extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      slottedInventoryItem: $ObjectMetadata.Link<InventoryItem, false>;
+      occupyingItems: $ObjectMetadata.Link<InventoryItem, true>;
       storageSlot: $ObjectMetadata.Link<InventoryItem, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'Aisle'
+       */
+      aisle: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -199,21 +232,33 @@ export interface StorageSlot extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'LastSlottingAt'
+       *   display name: 'OccupancyPercent'
        */
-      lastSlottingAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      occupancyPercent: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'OccupancyStatus'
+       *   display name: 'OntologyVerificationState'
        */
-      occupancyStatus: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SlotId'
+       *   display name: 'ReplenishThreshold'
        */
-      slotId: $PropertyDef<'string', 'nullable', 'single'>;
+      replenishThreshold: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SlotCode'
+       */
+      slotCode: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -226,12 +271,6 @@ export interface StorageSlot extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'VelocityClass'
-       */
-      velocityClass: $PropertyDef<'string', 'nullable', 'single'>;
     };
     rid: 'ri.StorageSlot';
     status: 'ACTIVE';

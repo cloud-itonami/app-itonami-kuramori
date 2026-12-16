@@ -11,6 +11,12 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace initiatePutaway {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -41,29 +47,47 @@ export namespace initiatePutaway {
       nullable: false;
       type: 'string';
     };
-    hazmatClass: {
-      displayName: 'HazmatClass';
+    hazmatFlag: {
+      displayName: 'HazmatFlag';
       multiplicity: false;
-      nullable: false;
-      type: 'string';
+      nullable: true;
+      type: 'boolean';
     };
-    lastPickAt: {
-      displayName: 'LastPickAt';
+    lastCountedAt: {
+      displayName: 'LastCountedAt';
       multiplicity: false;
       nullable: true;
       type: 'timestamp';
     };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     quantityOnHand: {
       displayName: 'QuantityOnHand';
       multiplicity: false;
-      nullable: true;
+      nullable: false;
       type: 'integer';
     };
-    skuCode: {
-      displayName: 'SkuCode';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    sku: {
+      displayName: 'Sku';
       multiplicity: false;
       nullable: false;
       type: 'string';
+    };
+    unitWeightKg: {
+      displayName: 'UnitWeightKg';
+      multiplicity: false;
+      nullable: true;
+      type: 'double';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -77,18 +101,20 @@ export namespace initiatePutaway {
       nullable: false;
       type: 'string';
     };
-    velocityScore: {
-      displayName: 'VelocityScore';
+    velocityClass: {
+      displayName: 'VelocityClass';
       multiplicity: false;
       nullable: false;
-      type: 'double';
+      type: 'string';
     };
   };
 
   /**
-   * Triggers a putaway operation for an inventory item, enforcing hazmat segregation rules.
+   * Assigns an inventory item to a hazmat-aware storage slot and triggers AGV/AMR transport.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
@@ -99,25 +125,31 @@ export namespace initiatePutaway {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly hazmatClass: ActionParam.PrimitiveType<'string'>;
+    readonly hazmatFlag?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly lastPickAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly lastCountedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
-    readonly quantityOnHand?: ActionParam.PrimitiveType<'integer'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly skuCode: ActionParam.PrimitiveType<'string'>;
+    readonly quantityOnHand: ActionParam.PrimitiveType<'integer'>;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly sku: ActionParam.PrimitiveType<'string'>;
+
+    readonly unitWeightKg?: ActionParam.PrimitiveType<'double'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly validationDigest: ActionParam.PrimitiveType<'string'>;
 
-    readonly velocityScore: ActionParam.PrimitiveType<'double'>;
+    readonly velocityClass: ActionParam.PrimitiveType<'string'>;
   }
 
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Triggers a putaway operation for an inventory item, enforcing hazmat segregation rules.
+     * Assigns an inventory item to a hazmat-aware storage slot and triggers AGV/AMR transport.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: initiatePutaway.Params,
@@ -132,29 +164,33 @@ export namespace initiatePutaway {
 }
 
 /**
- * Triggers a putaway operation for an inventory item, enforcing hazmat segregation rules.
+ * Assigns an inventory item to a hazmat-aware storage slot and triggers AGV/AMR transport.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"string">} hazmatClass
- * @param {ActionParam.PrimitiveType<"timestamp">} [lastPickAt]
- * @param {ActionParam.PrimitiveType<"integer">} [quantityOnHand]
- * @param {ActionParam.PrimitiveType<"string">} skuCode
+ * @param {ActionParam.PrimitiveType<"boolean">} [hazmatFlag]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [lastCountedAt]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"integer">} quantityOnHand
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} sku
+ * @param {ActionParam.PrimitiveType<"double">} [unitWeightKg]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
- * @param {ActionParam.PrimitiveType<"double">} velocityScore
+ * @param {ActionParam.PrimitiveType<"string">} velocityClass
  */
 export interface initiatePutaway extends ActionDefinition<initiatePutaway.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'initiatePutaway';
-    description: 'Triggers a putaway operation for an inventory item, enforcing hazmat segregation rules.';
+    description: 'Assigns an inventory item to a hazmat-aware storage slot and triggers AGV/AMR transport.';
     displayName: 'Initiate Putaway';
     modifiedEntities: {
       InventoryItem: {

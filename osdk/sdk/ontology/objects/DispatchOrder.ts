@@ -3,6 +3,9 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { TransportUnit } from './TransportUnit.js';
 import type { GovernorDecision } from './GovernorDecision.js';
+import type { SocialPost } from './SocialPost.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,37 +21,43 @@ import type {
 
 export namespace DispatchOrder {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
-    | 'dispatchedAt'
     | 'egressPermitted'
     | 'entityId'
     | 'estimatedMakespanMs'
     | 'executionMode'
     | 'governanceStatus'
-    | 'governorApproved'
-    | 'orderId'
-    | 'taskType'
+    | 'governorAdmitted'
+    | 'ontologyVerificationState'
+    | 'orderCode'
+    | 'priority'
+    | 'refusalReason'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly dispatchOrders: TransportUnit.ObjectSet;
-    readonly governedDecisions: GovernorDecision.ObjectSet;
+    readonly assignedUnits: TransportUnit.ObjectSet;
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
+    readonly governorDecisions: $SingleLinkAccessor<GovernorDecision>;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
+    readonly socialPosts: $SingleLinkAccessor<SocialPost>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'CreatedAt'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly createdAt: $PropType['timestamp'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'DispatchedAt'
+     *   display name: 'CreatedAt'
      */
-    readonly dispatchedAt: $PropType['timestamp'] | undefined;
+    readonly createdAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -82,21 +91,39 @@ export namespace DispatchOrder {
     /**
      *   property status: active
      *
-     *   display name: 'GovernorApproved'
+     *   display name: 'GovernorAdmitted'
      */
-    readonly governorApproved: $PropType['boolean'] | undefined;
+    readonly governorAdmitted: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'OrderId'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly orderId: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'TaskType'
+     *   display name: 'OrderCode'
      */
-    readonly taskType: $PropType['string'] | undefined;
+    readonly orderCode: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'Priority'
+     */
+    readonly priority: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RefusalReason'
+     */
+    readonly refusalReason: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -139,7 +166,7 @@ export interface DispatchOrder extends $ObjectTypeDefinition {
     strictProps: DispatchOrder.StrictProps;
     requiredProps: 'entityId';
     apiName: 'DispatchOrder';
-    description: 'A makespan-balanced dispatch assignment linking a transport unit to a task (putaway, pick, or replenish).';
+    description: 'A makespan-balanced transport order issued by the advisor and admitted or refused by the Governor.';
     displayName: 'Dispatch Order';
     icon: {
       type: 'blueprint';
@@ -148,14 +175,17 @@ export interface DispatchOrder extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      dispatchOrders: $ObjectMetadata.Link<TransportUnit, true>;
-      governedDecisions: $ObjectMetadata.Link<GovernorDecision, true>;
+      assignedUnits: $ObjectMetadata.Link<TransportUnit, true>;
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
+      governorDecisions: $ObjectMetadata.Link<GovernorDecision, false>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
+      socialPosts: $ObjectMetadata.Link<SocialPost, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -164,15 +194,15 @@ export interface DispatchOrder extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CreatedAt'
+       *   display name: 'CanonicalTargetId'
        */
-      createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'DispatchedAt'
+       *   display name: 'CreatedAt'
        */
-      dispatchedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -206,21 +236,39 @@ export interface DispatchOrder extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'GovernorApproved'
+       *   display name: 'GovernorAdmitted'
        */
-      governorApproved: $PropertyDef<'boolean', 'nullable', 'single'>;
+      governorAdmitted: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'OrderId'
+       *   display name: 'OntologyVerificationState'
        */
-      orderId: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'TaskType'
+       *   display name: 'OrderCode'
        */
-      taskType: $PropertyDef<'string', 'nullable', 'single'>;
+      orderCode: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'Priority'
+       */
+      priority: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RefusalReason'
+       */
+      refusalReason: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

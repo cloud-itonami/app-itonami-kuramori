@@ -11,17 +11,17 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace transitionSocialState {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
-    };
-    currentState: {
-      displayName: 'CurrentState';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
     };
     egressPermitted: {
       displayName: 'EgressPermitted';
@@ -47,14 +47,14 @@ export namespace transitionSocialState {
       nullable: false;
       type: 'string';
     };
-    isAutomated: {
-      displayName: 'IsAutomated';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
-      type: 'boolean';
+      type: 'string';
     };
-    postId: {
-      displayName: 'PostId';
+    postContent: {
+      displayName: 'PostContent';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -62,14 +62,20 @@ export namespace transitionSocialState {
     publishedAt: {
       displayName: 'PublishedAt';
       multiplicity: false;
-      nullable: true;
-      type: 'timestamp';
-    };
-    scheduledAt: {
-      displayName: 'ScheduledAt';
-      multiplicity: false;
       nullable: false;
       type: 'timestamp';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    socialState: {
+      displayName: 'SocialState';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -86,12 +92,12 @@ export namespace transitionSocialState {
   };
 
   /**
-   * Advances a social post through its state machine (draft → scheduled → published → archived).
+   * Advances a social post through its state machine, gated by egress-permitted policy.
    */
   export interface Params {
-    readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly currentState: ActionParam.PrimitiveType<'string'>;
+    readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
@@ -101,13 +107,15 @@ export namespace transitionSocialState {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isAutomated?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly postId: ActionParam.PrimitiveType<'string'>;
+    readonly postContent: ActionParam.PrimitiveType<'string'>;
 
-    readonly publishedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly publishedAt: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly scheduledAt: ActionParam.PrimitiveType<'timestamp'>;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly socialState: ActionParam.PrimitiveType<'string'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +125,7 @@ export namespace transitionSocialState {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Advances a social post through its state machine (draft → scheduled → published → archived).
+     * Advances a social post through its state machine, gated by egress-permitted policy.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: transitionSocialState.Params,
@@ -132,30 +140,31 @@ export namespace transitionSocialState {
 }
 
 /**
- * Advances a social post through its state machine (draft → scheduled → published → archived).
+ * Advances a social post through its state machine, gated by egress-permitted policy.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
- * @param {ActionParam.PrimitiveType<"string">} currentState
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isAutomated]
- * @param {ActionParam.PrimitiveType<"string">} postId
- * @param {ActionParam.PrimitiveType<"timestamp">} [publishedAt]
- * @param {ActionParam.PrimitiveType<"timestamp">} scheduledAt
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} postContent
+ * @param {ActionParam.PrimitiveType<"timestamp">} publishedAt
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} socialState
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface transitionSocialState extends ActionDefinition<transitionSocialState.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'transitionSocialState';
-    description: 'Advances a social post through its state machine (draft → scheduled → published → archived).';
-    displayName: 'Transition Social Post State';
+    description: 'Advances a social post through its state machine, gated by egress-permitted policy.';
+    displayName: 'Transition Social State';
     modifiedEntities: {
       SocialPost: {
         created: true;

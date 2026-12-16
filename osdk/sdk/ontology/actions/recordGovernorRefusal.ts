@@ -11,11 +11,17 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace recordGovernorRefusal {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    advisorConfidence: {
-      displayName: 'AdvisorConfidence';
+    admitted: {
+      displayName: 'Admitted';
+      multiplicity: false;
+      nullable: false;
+      type: 'boolean';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
       nullable: true;
-      type: 'double';
+      type: 'string';
     };
     createdAt: {
       displayName: 'CreatedAt';
@@ -29,8 +35,8 @@ export namespace recordGovernorRefusal {
       nullable: true;
       type: 'timestamp';
     };
-    decisionId: {
-      displayName: 'DecisionId';
+    decisionCode: {
+      displayName: 'DecisionCode';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -59,16 +65,22 @@ export namespace recordGovernorRefusal {
       nullable: false;
       type: 'string';
     };
-    outcome: {
-      displayName: 'Outcome';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    refusalCategory: {
+      displayName: 'RefusalCategory';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    refusalReason: {
-      displayName: 'RefusalReason';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
     };
     updatedAt: {
@@ -86,16 +98,18 @@ export namespace recordGovernorRefusal {
   };
 
   /**
-   * Logs a governor refusal event with the reason code and advisor confidence score.
+   * Logs an independent Governor refusal with category and validation digest for audit trail.
    */
   export interface Params {
-    readonly advisorConfidence?: ActionParam.PrimitiveType<'double'> | null;
+    readonly admitted: ActionParam.PrimitiveType<'boolean'>;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly decidedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
-    readonly decisionId: ActionParam.PrimitiveType<'string'>;
+    readonly decisionCode: ActionParam.PrimitiveType<'string'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
@@ -105,9 +119,11 @@ export namespace recordGovernorRefusal {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly outcome: ActionParam.PrimitiveType<'string'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly refusalReason: ActionParam.PrimitiveType<'string'>;
+    readonly refusalCategory: ActionParam.PrimitiveType<'string'>;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +133,7 @@ export namespace recordGovernorRefusal {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Logs a governor refusal event with the reason code and advisor confidence score.
+     * Logs an independent Governor refusal with category and validation digest for audit trail.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: recordGovernorRefusal.Params,
@@ -132,29 +148,31 @@ export namespace recordGovernorRefusal {
 }
 
 /**
- * Logs a governor refusal event with the reason code and advisor confidence score.
+ * Logs an independent Governor refusal with category and validation digest for audit trail.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"double">} [advisorConfidence]
+ * @param {ActionParam.PrimitiveType<"boolean">} admitted
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"timestamp">} [decidedAt]
- * @param {ActionParam.PrimitiveType<"string">} decisionId
+ * @param {ActionParam.PrimitiveType<"string">} decisionCode
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"string">} outcome
- * @param {ActionParam.PrimitiveType<"string">} refusalReason
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} refusalCategory
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface recordGovernorRefusal extends ActionDefinition<recordGovernorRefusal.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'recordGovernorRefusal';
-    description: 'Logs a governor refusal event with the reason code and advisor confidence score.';
+    description: 'Logs an independent Governor refusal with category and validation digest for audit trail.';
     displayName: 'Record Governor Refusal';
     modifiedEntities: {
       GovernorDecision: {

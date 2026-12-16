@@ -11,6 +11,18 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace reassignSlotting {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    aisle: {
+      displayName: 'Aisle';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -47,20 +59,32 @@ export namespace reassignSlotting {
       nullable: false;
       type: 'boolean';
     };
-    lastSlottingAt: {
-      displayName: 'LastSlottingAt';
+    occupancyPercent: {
+      displayName: 'OccupancyPercent';
       multiplicity: false;
       nullable: true;
-      type: 'timestamp';
+      type: 'double';
     };
-    occupancyStatus: {
-      displayName: 'OccupancyStatus';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
       type: 'string';
     };
-    slotId: {
-      displayName: 'SlotId';
+    replenishThreshold: {
+      displayName: 'ReplenishThreshold';
+      multiplicity: false;
+      nullable: true;
+      type: 'integer';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    slotCode: {
+      displayName: 'SlotCode';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -77,18 +101,16 @@ export namespace reassignSlotting {
       nullable: false;
       type: 'string';
     };
-    velocityClass: {
-      displayName: 'VelocityClass';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
   };
 
   /**
-   * Reassigns an inventory item to a new storage slot based on ABC velocity recalculation.
+   * Recalculates ABC velocity-based slot assignment for an item currently in a suboptimal slot.
    */
   export interface Params {
+    readonly aisle: ActionParam.PrimitiveType<'string'>;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
@@ -101,23 +123,25 @@ export namespace reassignSlotting {
 
     readonly hazmatZone: ActionParam.PrimitiveType<'boolean'>;
 
-    readonly lastSlottingAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly occupancyPercent?: ActionParam.PrimitiveType<'double'> | null;
 
-    readonly occupancyStatus?: ActionParam.PrimitiveType<'string'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly slotId: ActionParam.PrimitiveType<'string'>;
+    readonly replenishThreshold?: ActionParam.PrimitiveType<'integer'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly slotCode: ActionParam.PrimitiveType<'string'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly validationDigest: ActionParam.PrimitiveType<'string'>;
-
-    readonly velocityClass: ActionParam.PrimitiveType<'string'>;
   }
 
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Reassigns an inventory item to a new storage slot based on ABC velocity recalculation.
+     * Recalculates ABC velocity-based slot assignment for an item currently in a suboptimal slot.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: reassignSlotting.Params,
@@ -132,29 +156,32 @@ export namespace reassignSlotting {
 }
 
 /**
- * Reassigns an inventory item to a new storage slot based on ABC velocity recalculation.
+ * Recalculates ABC velocity-based slot assignment for an item currently in a suboptimal slot.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} aisle
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
  * @param {ActionParam.PrimitiveType<"boolean">} hazmatZone
- * @param {ActionParam.PrimitiveType<"timestamp">} [lastSlottingAt]
- * @param {ActionParam.PrimitiveType<"string">} [occupancyStatus]
- * @param {ActionParam.PrimitiveType<"string">} slotId
+ * @param {ActionParam.PrimitiveType<"double">} [occupancyPercent]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"integer">} [replenishThreshold]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} slotCode
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
- * @param {ActionParam.PrimitiveType<"string">} velocityClass
  */
 export interface reassignSlotting extends ActionDefinition<reassignSlotting.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'reassignSlotting';
-    description: 'Reassigns an inventory item to a new storage slot based on ABC velocity recalculation.';
+    description: 'Recalculates ABC velocity-based slot assignment for an item currently in a suboptimal slot.';
     displayName: 'Reassign Slotting';
     modifiedEntities: {
       StorageSlot: {

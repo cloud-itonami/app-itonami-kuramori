@@ -2,7 +2,6 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { DispatchOrder } from './DispatchOrder.js';
-import type { InventoryItem } from './InventoryItem.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,37 +17,51 @@ import type {
 
 export namespace TransportUnit {
   export type PropertyKeys =
-    | 'batteryLevel'
+    | 'batteryLevelPercent'
+    | 'canonicalTargetId'
     | 'createdAt'
+    | 'currentZone'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'hazmatCertified'
-    | 'lastDispatchedAt'
-    | 'unitId'
+    | 'isAvailable'
+    | 'lastMaintenanceAt'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'unitType'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly assignedDispatchOrders: $SingleLinkAccessor<DispatchOrder>;
-    readonly hazmatItems: InventoryItem.ObjectSet;
+    readonly dispatchOrders: $SingleLinkAccessor<DispatchOrder>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'BatteryLevel'
+     *   display name: 'BatteryLevelPercent'
      */
-    readonly batteryLevel: $PropType['double'] | undefined;
+    readonly batteryLevelPercent: $PropType['double'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'CreatedAt'
      */
     readonly createdAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CurrentZone'
+     */
+    readonly currentZone: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -76,21 +89,27 @@ export namespace TransportUnit {
     /**
      *   property status: active
      *
-     *   display name: 'HazmatCertified'
+     *   display name: 'IsAvailable'
      */
-    readonly hazmatCertified: $PropType['boolean'] | undefined;
+    readonly isAvailable: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'LastDispatchedAt'
+     *   display name: 'LastMaintenanceAt'
      */
-    readonly lastDispatchedAt: $PropType['timestamp'] | undefined;
+    readonly lastMaintenanceAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'UnitId'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly unitId: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -139,8 +158,8 @@ export interface TransportUnit extends $ObjectTypeDefinition {
     strictProps: TransportUnit.StrictProps;
     requiredProps: 'entityId';
     apiName: 'TransportUnit';
-    description: 'A physical AGV or AMR robot on the warehouse floor, tracked by the governor for dispatch eligibility.';
-    displayName: 'Transport Unit (AGV/AMR)';
+    description: 'An AGV or AMR robot in the fleet responsible for moving goods between zones.';
+    displayName: 'Transport Unit';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -148,14 +167,13 @@ export interface TransportUnit extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      assignedDispatchOrders: $ObjectMetadata.Link<DispatchOrder, false>;
-      hazmatItems: $ObjectMetadata.Link<InventoryItem, true>;
+      dispatchOrders: $ObjectMetadata.Link<DispatchOrder, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -164,15 +182,27 @@ export interface TransportUnit extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'BatteryLevel'
+       *   display name: 'BatteryLevelPercent'
        */
-      batteryLevel: $PropertyDef<'double', 'nullable', 'single'>;
+      batteryLevelPercent: $PropertyDef<'double', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'CreatedAt'
        */
       createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CurrentZone'
+       */
+      currentZone: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -200,21 +230,27 @@ export interface TransportUnit extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'HazmatCertified'
+       *   display name: 'IsAvailable'
        */
-      hazmatCertified: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isAvailable: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'LastDispatchedAt'
+       *   display name: 'LastMaintenanceAt'
        */
-      lastDispatchedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      lastMaintenanceAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'UnitId'
+       *   display name: 'OntologyVerificationState'
        */
-      unitId: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

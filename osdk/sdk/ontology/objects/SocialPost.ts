@@ -1,6 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
+import type { DispatchOrder } from './DispatchOrder.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -16,34 +17,37 @@ import type {
 
 export namespace SocialPost {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
-    | 'currentState'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isAutomated'
-    | 'postId'
+    | 'ontologyVerificationState'
+    | 'postContent'
     | 'publishedAt'
-    | 'scheduledAt'
+    | 'repositoryAnchorId'
+    | 'socialState'
     | 'updatedAt'
     | 'validationDigest';
 
-  export type Links = {};
+  export interface Links {
+    readonly linkedOrders: DispatchOrder.ObjectSet;
+  }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'CreatedAt'
      */
     readonly createdAt: $PropType['timestamp'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'CurrentState'
-     */
-    readonly currentState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -71,15 +75,15 @@ export namespace SocialPost {
     /**
      *   property status: active
      *
-     *   display name: 'IsAutomated'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isAutomated: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'PostId'
+     *   display name: 'PostContent'
      */
-    readonly postId: $PropType['string'] | undefined;
+    readonly postContent: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -89,9 +93,15 @@ export namespace SocialPost {
     /**
      *   property status: active
      *
-     *   display name: 'ScheduledAt'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly scheduledAt: $PropType['timestamp'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SocialState'
+     */
+    readonly socialState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -134,7 +144,7 @@ export interface SocialPost extends $ObjectTypeDefinition {
     strictProps: SocialPost.StrictProps;
     requiredProps: 'entityId';
     apiName: 'SocialPost';
-    description: 'A social media post managed through the kuramori social state machine, tracked for lifecycle transitions.';
+    description: 'A state-machine-governed social media artifact emitted by the warehouse floor for external communication.';
     displayName: 'Social Post';
     icon: {
       type: 'blueprint';
@@ -143,12 +153,14 @@ export interface SocialPost extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
-    links: {};
+    links: {
+      linkedOrders: $ObjectMetadata.Link<DispatchOrder, true>;
+    };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
@@ -156,15 +168,15 @@ export interface SocialPost extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CreatedAt'
+       *   display name: 'CanonicalTargetId'
        */
-      createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'CurrentState'
+       *   display name: 'CreatedAt'
        */
-      currentState: $PropertyDef<'string', 'nullable', 'single'>;
+      createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -192,15 +204,15 @@ export interface SocialPost extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsAutomated'
+       *   display name: 'OntologyVerificationState'
        */
-      isAutomated: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PostId'
+       *   display name: 'PostContent'
        */
-      postId: $PropertyDef<'string', 'nullable', 'single'>;
+      postContent: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -210,9 +222,15 @@ export interface SocialPost extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ScheduledAt'
+       *   display name: 'RepositoryAnchorId'
        */
-      scheduledAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SocialState'
+       */
+      socialState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
