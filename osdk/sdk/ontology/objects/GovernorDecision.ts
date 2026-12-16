@@ -17,30 +17,38 @@ import type {
 
 export namespace GovernorDecision {
   export type PropertyKeys =
-    | 'advisorConfidence'
+    | 'admitted'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'decidedAt'
-    | 'decisionId'
+    | 'decisionCode'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'outcome'
-    | 'refusalReason'
+    | 'ontologyVerificationState'
+    | 'refusalCategory'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly governingDispatchOrder: $SingleLinkAccessor<DispatchOrder>;
+    readonly reviewedOrders: DispatchOrder.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'AdvisorConfidence'
+     *   display name: 'Admitted'
      */
-    readonly advisorConfidence: $PropType['double'] | undefined;
+    readonly admitted: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -56,9 +64,9 @@ export namespace GovernorDecision {
     /**
      *   property status: active
      *
-     *   display name: 'DecisionId'
+     *   display name: 'DecisionCode'
      */
-    readonly decisionId: $PropType['string'] | undefined;
+    readonly decisionCode: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -86,15 +94,21 @@ export namespace GovernorDecision {
     /**
      *   property status: active
      *
-     *   display name: 'Outcome'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly outcome: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RefusalReason'
+     *   display name: 'RefusalCategory'
      */
-    readonly refusalReason: $PropType['string'] | undefined;
+    readonly refusalCategory: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -137,7 +151,7 @@ export interface GovernorDecision extends $ObjectTypeDefinition {
     strictProps: GovernorDecision.StrictProps;
     requiredProps: 'entityId';
     apiName: 'GovernorDecision';
-    description: "An immutable record of the independent Governor's approval or refusal for a proposed operation.";
+    description: "An immutable record of the Governor's admission or refusal of an advisor-proposed action.";
     displayName: 'Governor Decision';
     icon: {
       type: 'blueprint';
@@ -146,13 +160,13 @@ export interface GovernorDecision extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      governingDispatchOrder: $ObjectMetadata.Link<DispatchOrder, false>;
+      reviewedOrders: $ObjectMetadata.Link<DispatchOrder, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -161,9 +175,15 @@ export interface GovernorDecision extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'AdvisorConfidence'
+       *   display name: 'Admitted'
        */
-      advisorConfidence: $PropertyDef<'double', 'nullable', 'single'>;
+      admitted: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -179,9 +199,9 @@ export interface GovernorDecision extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'DecisionId'
+       *   display name: 'DecisionCode'
        */
-      decisionId: $PropertyDef<'string', 'nullable', 'single'>;
+      decisionCode: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -209,15 +229,21 @@ export interface GovernorDecision extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'Outcome'
+       *   display name: 'OntologyVerificationState'
        */
-      outcome: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RefusalReason'
+       *   display name: 'RefusalCategory'
        */
-      refusalReason: $PropertyDef<'string', 'nullable', 'single'>;
+      refusalCategory: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

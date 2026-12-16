@@ -2,115 +2,135 @@
 ; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
 ; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
 
-(ontology cloud.itonami.kuramoriwarehouserobotics.ontology
+(ontology cloud.itonami.kuramoriwarehousefloor.ontology
   (:version 1)
   (:schema-version "kotoba/oac/v1")
   (:status :active-companion)
-  (:as-of "2026-12-15")
+  (:verification-state :hypothesis)
+  (:as-of "2026-12-16")
   (:authority "cloud-itonami/app-itonami-kuramori")
-  (:iri-base "https://itonami.cloud/ns/kuramori-warehouse-robotics#")
+  (:iri-base "https://itonami.cloud/ns/kuramori-warehouse-floor#")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba" "itonami/ontology/oac-keisan-shushu.kotoba"])
 
-  (class :kuramori-warehouse-robotics/TransportUnit
+  (class :kuramori-warehouse-floor/DispatchOrder
     (:extends [:kotoba/Resource])
-    (:implements [:kuramori-warehouse-robotics/DomainGovernedArtifact])
-    (:primary-key :kuramori-warehouse-robotics/entityId)
-    (:required [:kuramori-warehouse-robotics/entityId :kuramori-warehouse-robotics/unitId :kuramori-warehouse-robotics/unitType :kuramori-warehouse-robotics/batteryLevel :kuramori-warehouse-robotics/hazmatCertified :kuramori-warehouse-robotics/lastDispatchedAt])
-    (:invariant "A TransportUnit must have batteryLevel > 0.15 and hazmatCertified=true before accepting hazmat-class InventoryItems.")
-    (:meaning "governed-actor"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :kuramori-warehouse-floor/entityId)
+    (:required [:kuramori-warehouse-floor/entityId :kuramori-warehouse-floor/orderCode :kuramori-warehouse-floor/priority :kuramori-warehouse-floor/estimatedMakespanMs :kuramori-warehouse-floor/governorAdmitted :kuramori-warehouse-floor/refusalReason])
+    (:invariant "A GovernorDecision must exist for every DispatchOrder before execution; refusalReason is non-null when admitted is false.")
+    (:meaning "Independent governance gate that can refuse any advisor-proposed physical action"))
 
-  (class :kuramori-warehouse-robotics/StorageSlot
+  (class :kuramori-warehouse-floor/InventoryItem
     (:extends [:kotoba/Resource])
-    (:implements [:kuramori-warehouse-robotics/DomainGovernedArtifact])
-    (:primary-key :kuramori-warehouse-robotics/entityId)
-    (:required [:kuramori-warehouse-robotics/entityId :kuramori-warehouse-robotics/slotId :kuramori-warehouse-robotics/velocityClass :kuramori-warehouse-robotics/hazmatZone :kuramori-warehouse-robotics/occupancyStatus :kuramori-warehouse-robotics/lastSlottingAt])
-    (:invariant "A StorageSlot with hazmatZone=true must never receive an InventoryItem whose hazmatClass is 'none'.")
-    (:meaning "capability-library"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :kuramori-warehouse-floor/entityId)
+    (:required [:kuramori-warehouse-floor/entityId :kuramori-warehouse-floor/sku :kuramori-warehouse-floor/velocityClass :kuramori-warehouse-floor/quantityOnHand :kuramori-warehouse-floor/hazmatFlag :kuramori-warehouse-floor/unitWeightKg :kuramori-warehouse-floor/lastCountedAt])
+    (:invariant "If InventoryItem.hazmatFlag is true then StorageSlot.hazmatZone must also be true.")
+    (:meaning "Physical safety constraint ensuring hazmat items are stored only in designated zones"))
 
-  (class :kuramori-warehouse-robotics/InventoryItem
+  (class :kuramori-warehouse-floor/StorageSlot
     (:extends [:kotoba/Resource])
-    (:implements [:kuramori-warehouse-robotics/DomainGovernedArtifact])
-    (:primary-key :kuramori-warehouse-robotics/entityId)
-    (:required [:kuramori-warehouse-robotics/entityId :kuramori-warehouse-robotics/skuCode :kuramori-warehouse-robotics/velocityScore :kuramori-warehouse-robotics/hazmatClass :kuramori-warehouse-robotics/quantityOnHand :kuramori-warehouse-robotics/lastPickAt])
-    (:invariant "A DispatchOrder cannot be dispatched (dispatchedAt != null) unless governorApproved=true.")
-    (:meaning "governed-actor"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :kuramori-warehouse-floor/entityId)
+    (:required [:kuramori-warehouse-floor/entityId :kuramori-warehouse-floor/slotCode :kuramori-warehouse-floor/aisle :kuramori-warehouse-floor/hazmatZone :kuramori-warehouse-floor/occupancyPercent :kuramori-warehouse-floor/replenishThreshold])
+    (:invariant "InventoryItem.velocityClass A items must occupy slots with occupancyPercent below 80% to ensure pick-face availability.")
+    (:meaning "ABC classification driving optimal slot placement for pick efficiency"))
 
-  (class :kuramori-warehouse-robotics/DispatchOrder
+  (class :kuramori-warehouse-floor/TransportUnit
     (:extends [:kotoba/Resource])
-    (:implements [:kuramori-warehouse-robotics/DomainGovernedArtifact])
-    (:primary-key :kuramori-warehouse-robotics/entityId)
-    (:required [:kuramori-warehouse-robotics/entityId :kuramori-warehouse-robotics/orderId :kuramori-warehouse-robotics/taskType :kuramori-warehouse-robotics/estimatedMakespanMs :kuramori-warehouse-robotics/governorApproved :kuramori-warehouse-robotics/dispatchedAt])
-    (:invariant "A GovernorDecision with outcome='refused' must have a non-empty refusalReason.")
-    (:meaning "independent-check"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :kuramori-warehouse-floor/entityId)
+    (:required [:kuramori-warehouse-floor/entityId :kuramori-warehouse-floor/unitType :kuramori-warehouse-floor/batteryLevelPercent :kuramori-warehouse-floor/currentZone :kuramori-warehouse-floor/isAvailable :kuramori-warehouse-floor/lastMaintenanceAt])
+    (:invariant "SocialPost.egressPermitted must be true before publishedAt is set; once published, egressPermitted cannot be revoked.")
+    (:meaning "Green-Cross boundary control governing whether artifacts may leave the warehouse floor"))
 
-  (class :kuramori-warehouse-robotics/GovernorDecision
+  (class :kuramori-warehouse-floor/GovernorDecision
     (:extends [:kotoba/Resource])
-    (:implements [:kuramori-warehouse-robotics/DomainGovernedArtifact])
-    (:primary-key :kuramori-warehouse-robotics/entityId)
-    (:required [:kuramori-warehouse-robotics/entityId :kuramori-warehouse-robotics/decisionId :kuramori-warehouse-robotics/outcome :kuramori-warehouse-robotics/refusalReason :kuramori-warehouse-robotics/decidedAt :kuramori-warehouse-robotics/advisorConfidence])
-    (:invariant "A SocialPost in state 'published' must have publishedAt set; state 'draft' must have publishedAt=null.")
-    (:meaning "state-machine"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :kuramori-warehouse-floor/entityId)
+    (:required [:kuramori-warehouse-floor/entityId :kuramori-warehouse-floor/decisionCode :kuramori-warehouse-floor/admitted :kuramori-warehouse-floor/refusalCategory :kuramori-warehouse-floor/decidedAt])
+    (:invariant "DispatchOrder.estimatedMakespanMs must not exceed the sum of assigned TransportUnit capacities; no two DispatchOrders may share a TransportU")
+    (:meaning "Dispatch optimization ensuring no single transport unit exceeds capacity or congestion thresholds"))
 
-  (class :kuramori-warehouse-robotics/SocialPost
+  (class :kuramori-warehouse-floor/SocialPost
     (:extends [:kotoba/Resource])
-    (:implements [:kuramori-warehouse-robotics/DomainGovernedArtifact])
-    (:primary-key :kuramori-warehouse-robotics/entityId)
-    (:required [:kuramori-warehouse-robotics/entityId :kuramori-warehouse-robotics/postId :kuramori-warehouse-robotics/currentState :kuramori-warehouse-robotics/scheduledAt :kuramori-warehouse-robotics/publishedAt :kuramori-warehouse-robotics/isAutomated])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :kuramori-warehouse-floor/entityId)
+    (:required [:kuramori-warehouse-floor/entityId :kuramori-warehouse-floor/postContent :kuramori-warehouse-floor/socialState :kuramori-warehouse-floor/publishedAt])
     (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
-    (:meaning "A social media post managed through the kuramori social state machine, tracked for lifecycle transitions."))
+    (:meaning "A state-machine-governed social media artifact emitted by the warehouse floor for external communication."))
 
-  (relation :kuramori-warehouse-robotics/assignedTransportUnit
-    (:from :kuramori-warehouse-robotics/DispatchOrder)
-    (:to :kuramori-warehouse-robotics/TransportUnit)
-    (:foreign-key :kuramori-warehouse-robotics/entityId))
+  (relation :kuramori-warehouse-floor/dispatchAssignedToUnit
+    (:from :kuramori-warehouse-floor/DispatchOrder)
+    (:to :kuramori-warehouse-floor/TransportUnit)
+    (:foreign-key :kuramori-warehouse-floor/entityId))
 
-  (relation :kuramori-warehouse-robotics/storedInSlot
-    (:from :kuramori-warehouse-robotics/InventoryItem)
-    (:to :kuramori-warehouse-robotics/StorageSlot)
-    (:foreign-key :kuramori-warehouse-robotics/entityId))
+  (relation :kuramori-warehouse-floor/inventoryStoredInSlot
+    (:from :kuramori-warehouse-floor/InventoryItem)
+    (:to :kuramori-warehouse-floor/StorageSlot)
+    (:foreign-key :kuramori-warehouse-floor/entityId))
 
-  (relation :kuramori-warehouse-robotics/governedDecision
-    (:from :kuramori-warehouse-robotics/DispatchOrder)
-    (:to :kuramori-warehouse-robotics/GovernorDecision)
-    (:foreign-key :kuramori-warehouse-robotics/entityId))
+  (relation :kuramori-warehouse-floor/governorReviewedOrder
+    (:from :kuramori-warehouse-floor/GovernorDecision)
+    (:to :kuramori-warehouse-floor/DispatchOrder)
+    (:foreign-key :kuramori-warehouse-floor/entityId))
 
-  (relation :kuramori-warehouse-robotics/slottingAssignment
-    (:from :kuramori-warehouse-robotics/InventoryItem)
-    (:to :kuramori-warehouse-robotics/StorageSlot)
-    (:foreign-key :kuramori-warehouse-robotics/entityId))
+  (relation :kuramori-warehouse-floor/slotOccupiedByItem
+    (:from :kuramori-warehouse-floor/StorageSlot)
+    (:to :kuramori-warehouse-floor/InventoryItem)
+    (:foreign-key :kuramori-warehouse-floor/entityId))
 
-  (relation :kuramori-warehouse-robotics/hazmatTransportLink
-    (:from :kuramori-warehouse-robotics/TransportUnit)
-    (:to :kuramori-warehouse-robotics/InventoryItem)
-    (:foreign-key :kuramori-warehouse-robotics/entityId))
+  (relation :kuramori-warehouse-floor/socialPostLinkedToOrder
+    (:from :kuramori-warehouse-floor/SocialPost)
+    (:to :kuramori-warehouse-floor/DispatchOrder)
+    (:foreign-key :kuramori-warehouse-floor/entityId))
 
-  (action :kuramori-warehouse-robotics/dispatch-transport-order
-    (:target :kuramori-warehouse-robotics/DispatchOrder)
+  (cross-relation :kuramori-warehouse-floor/kuramoriWarehouseFloorToRepositoryAnchor
+    (:from :kuramori-warehouse-floor/DispatchOrder)
+    (:target-ontology "west-manifest.governance-core")
+    (:to :gov/RepositoryAnchor)
+    (:foreign-key :kuramori-warehouse-floor/repositoryAnchorId))
+
+  (cross-relation :kuramori-warehouse-floor/kuramoriWarehouseFloorToCanonicalParent
+    (:from :kuramori-warehouse-floor/DispatchOrder)
+    (:target-ontology "itonami.oac.keisan.shushu")
+    (:to :oac/SekaiShushuDomain)
+    (:foreign-key :kuramori-warehouse-floor/canonicalTargetId))
+
+  (action :kuramori-warehouse-floor/initiate-putaway
+    (:target :kuramori-warehouse-floor/InventoryItem)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Creates a new dispatch order for a transport unit, subject to governor approval and segment-conflict checks."))
+    (:meaning "Assigns an inventory item to a hazmat-aware storage slot and triggers AGV/AMR transport."))
 
-  (action :kuramori-warehouse-robotics/reassign-slotting
-    (:target :kuramori-warehouse-robotics/StorageSlot)
+  (action :kuramori-warehouse-floor/reassign-slotting
+    (:target :kuramori-warehouse-floor/StorageSlot)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Reassigns an inventory item to a new storage slot based on ABC velocity recalculation."))
+    (:meaning "Recalculates ABC velocity-based slot assignment for an item currently in a suboptimal slot."))
 
-  (action :kuramori-warehouse-robotics/record-governor-refusal
-    (:target :kuramori-warehouse-robotics/GovernorDecision)
+  (action :kuramori-warehouse-floor/record-governor-refusal
+    (:target :kuramori-warehouse-floor/GovernorDecision)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Logs a governor refusal event with the reason code and advisor confidence score."))
+    (:meaning "Logs an independent Governor refusal with category and validation digest for audit trail."))
 
-  (action :kuramori-warehouse-robotics/initiate-putaway
-    (:target :kuramori-warehouse-robotics/InventoryItem)
+  (action :kuramori-warehouse-floor/dispatch-transport-order
+    (:target :kuramori-warehouse-floor/DispatchOrder)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Triggers a putaway operation for an inventory item, enforcing hazmat segregation rules."))
+    (:meaning "Issues a makespan-balanced dispatch order and assigns it to an available transport unit."))
 
-  (action :kuramori-warehouse-robotics/transition-social-state
-    (:target :kuramori-warehouse-robotics/SocialPost)
+  (action :kuramori-warehouse-floor/transition-social-state
+    (:target :kuramori-warehouse-floor/SocialPost)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Advances a social post through its state machine (draft → scheduled → published → archived)."))
+    (:meaning "Advances a social post through its state machine, gated by egress-permitted policy."))
 
 )

@@ -1,0 +1,30 @@
+; Markdown Documentation OaC Manifest for cloud-itonami/app-itonami-kuramori
+; Metadata + SHA-256 index only (full-text-held: false, ADR-0093 safe).
+
+(ontology cloud.itonami.kuramoriwarehousefloor.docs
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:authority "cloud-itonami/app-itonami-kuramori")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba"])
+  (:md-count 3)
+  (:full-text-held false)
+
+  (instance :gov/DocumentationArtifact :md/doc-1
+    (:md/path "AGENTS.md")
+    (:md/role :doc)
+    (:md/bytes 6908)
+    (:md/sha256 "27d6b13334caedc801530b0032c16d939d053604282a0da30322d9ff7b7bd1c3"))
+
+  (instance :gov/DocumentationArtifact :md/doc-2
+    (:md/path "README.md")
+    (:md/role :readme)
+    (:md/bytes 4389)
+    (:md/sha256 "113cf39972f62b0f07a16a671d9c5258bda6df8c39cf7bd6af3045998e7464d0"))
+
+  (instance :gov/DocumentationArtifact :md/doc-3
+    (:md/path "docs/adr/0001-governed-actor-layer.md")
+    (:md/role :adr)
+    (:md/bytes 6629)
+    (:md/sha256 "568cbe11734003eb93713ef5c9bc8f9e96b8490f3335bde4bfc27d51b72f350d"))
+
+)

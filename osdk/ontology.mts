@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,98 +34,118 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for cloud-itonami/app-itonami-kuramori under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
 
-export const objTransportUnit = defineObject({
-  apiName: "TransportUnit",
-  displayName: "Transport Unit (AGV/AMR)",
-  pluralDisplayName: "Transport Unit (AGV/AMR)s",
-  description: "A physical AGV or AMR robot on the warehouse floor, tracked by the governor for dispatch eligibility.",
+export const objDispatchOrder = defineObject({
+  apiName: "DispatchOrder",
+  displayName: "Dispatch Order",
+  pluralDisplayName: "Dispatch Orders",
+  description: "A makespan-balanced transport order issued by the advisor and admitted or refused by the Governor.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    unitId: str(),
-    unitType: str(),
-    batteryLevel: dbl(),
-    hazmatCertified: bool(),
-    lastDispatchedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objStorageSlot = defineObject({
-  apiName: "StorageSlot",
-  displayName: "Storage Slot",
-  pluralDisplayName: "Storage Slots",
-  description: "A physical location in the racking system, assigned an ABC velocity class for slotting decisions.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    slotId: str(),
-    velocityClass: str(),
-    hazmatZone: bool(),
-    occupancyStatus: str(),
-    lastSlottingAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    orderCode: str(),
+    priority: int(),
+    estimatedMakespanMs: int(),
+    governorAdmitted: bool(),
+    refusalReason: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -132,45 +155,79 @@ export const objInventoryItem = defineObject({
   apiName: "InventoryItem",
   displayName: "Inventory Item",
   pluralDisplayName: "Inventory Items",
-  description: "A stock-keeping unit tracked in the warehouse, with velocity and hazmat attributes driving slotting and putaway.",
+  description: "A stock-keeping unit tracked on the warehouse floor with ABC velocity classification.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    skuCode: str(),
-    velocityScore: dbl(),
-    hazmatClass: str(),
+    sku: str(),
+    velocityClass: str(),
     quantityOnHand: int(),
-    lastPickAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    hazmatFlag: bool(),
+    unitWeightKg: dbl(),
+    lastCountedAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const objDispatchOrder = defineObject({
-  apiName: "DispatchOrder",
-  displayName: "Dispatch Order",
-  pluralDisplayName: "Dispatch Orders",
-  description: "A makespan-balanced dispatch assignment linking a transport unit to a task (putaway, pick, or replenish).",
+export const objStorageSlot = defineObject({
+  apiName: "StorageSlot",
+  displayName: "Storage Slot",
+  pluralDisplayName: "Storage Slots",
+  description: "A physical location in the racking system assigned by the slotting engine.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    orderId: str(),
-    taskType: str(),
-    estimatedMakespanMs: int(),
-    governorApproved: bool(),
-    dispatchedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    slotCode: str(),
+    aisle: str(),
+    hazmatZone: bool(),
+    occupancyPercent: dbl(),
+    replenishThreshold: int(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objTransportUnit = defineObject({
+  apiName: "TransportUnit",
+  displayName: "Transport Unit",
+  pluralDisplayName: "Transport Units",
+  description: "An AGV or AMR robot in the fleet responsible for moving goods between zones.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    unitType: str(),
+    batteryLevelPercent: dbl(),
+    currentZone: str(),
+    isAvailable: bool(),
+    lastMaintenanceAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -180,21 +237,23 @@ export const objGovernorDecision = defineObject({
   apiName: "GovernorDecision",
   displayName: "Governor Decision",
   pluralDisplayName: "Governor Decisions",
-  description: "An immutable record of the independent Governor's approval or refusal for a proposed operation.",
+  description: "An immutable record of the Governor's admission or refusal of an advisor-proposed action.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    decisionId: str(),
-    outcome: str(),
-    refusalReason: str(),
+    decisionCode: str(),
+    admitted: bool(),
+    refusalCategory: str(),
     decidedAt: ts(),
-    advisorConfidence: dbl(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -204,30 +263,40 @@ export const objSocialPost = defineObject({
   apiName: "SocialPost",
   displayName: "Social Post",
   pluralDisplayName: "Social Posts",
-  description: "A social media post managed through the kuramori social state machine, tracked for lifecycle transitions.",
+  description: "A state-machine-governed social media artifact emitted by the warehouse floor for external communication.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    postId: str(),
-    currentState: str(),
-    scheduledAt: ts(),
+    postContent: str(),
+    socialState: str(),
     publishedAt: ts(),
-    isAutomated: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const linkAssignedTransportUnit = defineLink({
-  apiName: "assignedTransportUnit",
+export const linkDispatchAssignedToUnit = defineLink({
+  apiName: "dispatchAssignedToUnit",
   one: {
     object: objDispatchOrder,
+    metadata: {
+      apiName: "assignedUnits",
+      displayName: "assignedUnits",
+      pluralDisplayName: "assignedUnits",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objTransportUnit,
     metadata: {
       apiName: "dispatchOrders",
       displayName: "dispatchOrders",
@@ -235,26 +304,17 @@ export const linkAssignedTransportUnit = defineLink({
       visibility: "NORMAL",
     },
   },
-  toMany: {
-    object: objTransportUnit,
-    metadata: {
-      apiName: "assignedDispatchOrders",
-      displayName: "assignedDispatchOrders",
-      pluralDisplayName: "assignedDispatchOrders",
-      visibility: "NORMAL",
-    },
-  },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkStoredInSlot = defineLink({
-  apiName: "storedInSlot",
+export const linkInventoryStoredInSlot = defineLink({
+  apiName: "inventoryStoredInSlot",
   one: {
     object: objInventoryItem,
     metadata: {
-      apiName: "inventoryItems",
-      displayName: "inventoryItems",
-      pluralDisplayName: "inventoryItems",
+      apiName: "storedItems",
+      displayName: "storedItems",
+      pluralDisplayName: "storedItems",
       visibility: "NORMAL",
     },
   },
@@ -270,86 +330,132 @@ export const linkStoredInSlot = defineLink({
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkGovernedDecision = defineLink({
-  apiName: "governedDecision",
+export const linkGovernorReviewedOrder = defineLink({
+  apiName: "governorReviewedOrder",
   one: {
-    object: objDispatchOrder,
-    metadata: {
-      apiName: "governedDecisions",
-      displayName: "governedDecisions",
-      pluralDisplayName: "governedDecisions",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
     object: objGovernorDecision,
     metadata: {
-      apiName: "governingDispatchOrder",
-      displayName: "governingDispatchOrder",
-      pluralDisplayName: "governingDispatchOrder",
+      apiName: "reviewedOrders",
+      displayName: "reviewedOrders",
+      pluralDisplayName: "reviewedOrders",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objDispatchOrder,
+    metadata: {
+      apiName: "governorDecisions",
+      displayName: "governorDecisions",
+      pluralDisplayName: "governorDecisions",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkSlottingAssignment = defineLink({
-  apiName: "slottingAssignment",
+export const linkSlotOccupiedByItem = defineLink({
+  apiName: "slotOccupiedByItem",
   one: {
-    object: objInventoryItem,
-    metadata: {
-      apiName: "slottingAssignments",
-      displayName: "slottingAssignments",
-      pluralDisplayName: "slottingAssignments",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
     object: objStorageSlot,
     metadata: {
-      apiName: "slottedInventoryItem",
-      displayName: "slottedInventoryItem",
-      pluralDisplayName: "slottedInventoryItem",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "entityId",
-});
-
-export const linkHazmatTransportLink = defineLink({
-  apiName: "hazmatTransportLink",
-  one: {
-    object: objTransportUnit,
-    metadata: {
-      apiName: "hazmatItems",
-      displayName: "hazmatItems",
-      pluralDisplayName: "hazmatItems",
+      apiName: "occupyingItems",
+      displayName: "occupyingItems",
+      pluralDisplayName: "occupyingItems",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objInventoryItem,
     metadata: {
-      apiName: "hazmatTransportUnit",
-      displayName: "hazmatTransportUnit",
-      pluralDisplayName: "hazmatTransportUnit",
+      apiName: "storageSlot",
+      displayName: "storageSlot",
+      pluralDisplayName: "storageSlot",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const actionDispatchTransportOrder = defineCreateObjectAction({
-  objectType: objDispatchOrder,
-  apiName: "dispatch-transport-order",
-  displayName: "Dispatch Transport Order",
-  description: "Creates a new dispatch order for a transport unit, subject to governor approval and segment-conflict checks.",
+export const linkSocialPostLinkedToOrder = defineLink({
+  apiName: "socialPostLinkedToOrder",
+  one: {
+    object: objSocialPost,
+    metadata: {
+      apiName: "linkedOrders",
+      displayName: "linkedOrders",
+      pluralDisplayName: "linkedOrders",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objDispatchOrder,
+    metadata: {
+      apiName: "socialPosts",
+      displayName: "socialPosts",
+      pluralDisplayName: "socialPosts",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "kuramoriWarehouseFloorToRepositoryAnchor",
+  one: {
+    object: extRepositoryAnchor as unknown as ObjectType,
+    metadata: {
+      apiName: "kuramoriWarehouseFloorGovernedRecords",
+      displayName: "kuramoriWarehouseFloorGovernedRecords",
+      pluralDisplayName: "kuramoriWarehouseFloorGovernedRecords",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objDispatchOrder,
+    metadata: {
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "repositoryAnchorId",
+});
+
+export const linkToCanonicalParent = defineLink({
+  apiName: "kuramoriWarehouseFloorToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "kuramoriWarehouseFloorDomainItems",
+      displayName: "kuramoriWarehouseFloorDomainItems",
+      pluralDisplayName: "kuramoriWarehouseFloorDomainItems",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objDispatchOrder,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "canonicalTargetId",
+});
+
+export const actionInitiatePutaway = defineCreateObjectAction({
+  objectType: objInventoryItem,
+  apiName: "initiate-putaway",
+  displayName: "Initiate Putaway",
+  description: "Assigns an inventory item to a hazmat-aware storage slot and triggers AGV/AMR transport.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    orderId: reqStr(),
-    taskType: reqStr(),
-    estimatedMakespanMs: reqInt(),
+    sku: reqStr(),
+    velocityClass: reqStr(),
+    quantityOnHand: reqInt(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -362,12 +468,12 @@ export const actionReassignSlotting = defineCreateObjectAction({
   objectType: objStorageSlot,
   apiName: "reassign-slotting",
   displayName: "Reassign Slotting",
-  description: "Reassigns an inventory item to a new storage slot based on ABC velocity recalculation.",
+  description: "Recalculates ABC velocity-based slot assignment for an item currently in a suboptimal slot.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    slotId: reqStr(),
-    velocityClass: reqStr(),
+    slotCode: reqStr(),
+    aisle: reqStr(),
     hazmatZone: reqBool(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
@@ -381,13 +487,13 @@ export const actionRecordGovernorRefusal = defineCreateObjectAction({
   objectType: objGovernorDecision,
   apiName: "record-governor-refusal",
   displayName: "Record Governor Refusal",
-  description: "Logs a governor refusal event with the reason code and advisor confidence score.",
+  description: "Logs an independent Governor refusal with category and validation digest for audit trail.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    decisionId: reqStr(),
-    outcome: reqStr(),
-    refusalReason: reqStr(),
+    decisionCode: reqStr(),
+    admitted: reqBool(),
+    refusalCategory: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -396,17 +502,17 @@ export const actionRecordGovernorRefusal = defineCreateObjectAction({
   },
 });
 
-export const actionInitiatePutaway = defineCreateObjectAction({
-  objectType: objInventoryItem,
-  apiName: "initiate-putaway",
-  displayName: "Initiate Putaway",
-  description: "Triggers a putaway operation for an inventory item, enforcing hazmat segregation rules.",
+export const actionDispatchTransportOrder = defineCreateObjectAction({
+  objectType: objDispatchOrder,
+  apiName: "dispatch-transport-order",
+  displayName: "Dispatch Transport Order",
+  description: "Issues a makespan-balanced dispatch order and assigns it to an available transport unit.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    skuCode: reqStr(),
-    velocityScore: reqDbl(),
-    hazmatClass: reqStr(),
+    orderCode: reqStr(),
+    priority: reqInt(),
+    estimatedMakespanMs: reqInt(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -418,14 +524,14 @@ export const actionInitiatePutaway = defineCreateObjectAction({
 export const actionTransitionSocialState = defineCreateObjectAction({
   objectType: objSocialPost,
   apiName: "transition-social-state",
-  displayName: "Transition Social Post State",
-  description: "Advances a social post through its state machine (draft → scheduled → published → archived).",
+  displayName: "Transition Social State",
+  description: "Advances a social post through its state machine, gated by egress-permitted policy.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    postId: reqStr(),
-    currentState: reqStr(),
-    scheduledAt: reqTs(),
+    postContent: reqStr(),
+    socialState: reqStr(),
+    publishedAt: reqTs(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),

@@ -2,7 +2,7 @@
   "actionTypes": {
     "dispatch-transport-order": {
       "apiName": "dispatch-transport-order",
-      "description": "Creates a new dispatch order for a transport unit, subject to governor approval and segment-conflict checks.",
+      "description": "Issues a makespan-balanced dispatch order and assigns it to an available transport unit.",
       "displayName": "Dispatch Transport Order",
       "operations": [
         {
@@ -11,6 +11,15 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -18,15 +27,6 @@
           "description": "",
           "displayName": "CreatedAt",
           "required": true,
-          "typeClasses": []
-        },
-        "dispatchedAt": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "DispatchedAt",
-          "required": false,
           "typeClasses": []
         },
         "egressPermitted": {
@@ -118,31 +118,58 @@
             }
           }
         },
-        "governorApproved": {
+        "governorAdmitted": {
           "dataType": {
             "type": "boolean"
           },
           "description": "",
-          "displayName": "GovernorApproved",
+          "displayName": "GovernorAdmitted",
           "required": false,
           "typeClasses": []
         },
-        "orderId": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "OrderId",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "orderCode": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OrderCode",
           "required": true,
           "typeClasses": []
         },
-        "taskType": {
+        "priority": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "Priority",
+          "required": true,
+          "typeClasses": []
+        },
+        "refusalReason": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "TaskType",
-          "required": true,
+          "displayName": "RefusalReason",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -169,7 +196,7 @@
     },
     "initiate-putaway": {
       "apiName": "initiate-putaway",
-      "description": "Triggers a putaway operation for an inventory item, enforcing hazmat segregation rules.",
+      "description": "Assigns an inventory item to a hazmat-aware storage slot and triggers AGV/AMR transport.",
       "displayName": "Initiate Putaway",
       "operations": [
         {
@@ -178,6 +205,15 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -267,21 +303,30 @@
             }
           }
         },
-        "hazmatClass": {
+        "hazmatFlag": {
           "dataType": {
-            "type": "string"
+            "type": "boolean"
           },
           "description": "",
-          "displayName": "HazmatClass",
-          "required": true,
+          "displayName": "HazmatFlag",
+          "required": false,
           "typeClasses": []
         },
-        "lastPickAt": {
+        "lastCountedAt": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
-          "displayName": "LastPickAt",
+          "displayName": "LastCountedAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
           "required": false,
           "typeClasses": []
         },
@@ -291,16 +336,34 @@
           },
           "description": "",
           "displayName": "QuantityOnHand",
-          "required": false,
+          "required": true,
           "typeClasses": []
         },
-        "skuCode": {
+        "repositoryAnchorId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "SkuCode",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "sku": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "Sku",
           "required": true,
+          "typeClasses": []
+        },
+        "unitWeightKg": {
+          "dataType": {
+            "type": "double"
+          },
+          "description": "",
+          "displayName": "UnitWeightKg",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -321,12 +384,12 @@
           "required": true,
           "typeClasses": []
         },
-        "velocityScore": {
+        "velocityClass": {
           "dataType": {
-            "type": "double"
+            "type": "string"
           },
           "description": "",
-          "displayName": "VelocityScore",
+          "displayName": "VelocityClass",
           "required": true,
           "typeClasses": []
         }
@@ -336,7 +399,7 @@
     },
     "reassign-slotting": {
       "apiName": "reassign-slotting",
-      "description": "Reassigns an inventory item to a new storage slot based on ABC velocity recalculation.",
+      "description": "Recalculates ABC velocity-based slot assignment for an item currently in a suboptimal slot.",
       "displayName": "Reassign Slotting",
       "operations": [
         {
@@ -345,6 +408,24 @@
         }
       ],
       "parameters": {
+        "aisle": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "Aisle",
+          "required": true,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -443,30 +524,48 @@
           "required": true,
           "typeClasses": []
         },
-        "lastSlottingAt": {
+        "occupancyPercent": {
           "dataType": {
-            "type": "timestamp"
+            "type": "double"
           },
           "description": "",
-          "displayName": "LastSlottingAt",
+          "displayName": "OccupancyPercent",
           "required": false,
           "typeClasses": []
         },
-        "occupancyStatus": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "OccupancyStatus",
+          "displayName": "OntologyVerificationState",
           "required": false,
           "typeClasses": []
         },
-        "slotId": {
+        "replenishThreshold": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "ReplenishThreshold",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "SlotId",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "slotCode": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "SlotCode",
           "required": true,
           "typeClasses": []
         },
@@ -487,15 +586,6 @@
           "displayName": "ValidationDigest",
           "required": true,
           "typeClasses": []
-        },
-        "velocityClass": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "VelocityClass",
-          "required": true,
-          "typeClasses": []
         }
       },
       "rid": "ri.action.reassign-slotting",
@@ -503,7 +593,7 @@
     },
     "record-governor-refusal": {
       "apiName": "record-governor-refusal",
-      "description": "Logs a governor refusal event with the reason code and advisor confidence score.",
+      "description": "Logs an independent Governor refusal with category and validation digest for audit trail.",
       "displayName": "Record Governor Refusal",
       "operations": [
         {
@@ -512,12 +602,21 @@
         }
       ],
       "parameters": {
-        "advisorConfidence": {
+        "admitted": {
           "dataType": {
-            "type": "double"
+            "type": "boolean"
           },
           "description": "",
-          "displayName": "AdvisorConfidence",
+          "displayName": "Admitted",
+          "required": true,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
           "required": false,
           "typeClasses": []
         },
@@ -539,12 +638,12 @@
           "required": false,
           "typeClasses": []
         },
-        "decisionId": {
+        "decisionCode": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "DecisionId",
+          "displayName": "DecisionCode",
           "required": true,
           "typeClasses": []
         },
@@ -628,22 +727,31 @@
             }
           }
         },
-        "outcome": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "Outcome",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "refusalCategory": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RefusalCategory",
           "required": true,
           "typeClasses": []
         },
-        "refusalReason": {
+        "repositoryAnchorId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "RefusalReason",
-          "required": true,
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -670,8 +778,8 @@
     },
     "transition-social-state": {
       "apiName": "transition-social-state",
-      "description": "Advances a social post through its state machine (draft → scheduled → published → archived).",
-      "displayName": "Transition Social Post State",
+      "description": "Advances a social post through its state machine, gated by egress-permitted policy.",
+      "displayName": "Transition Social State",
       "operations": [
         {
           "objectTypeApiName": "SocialPost",
@@ -679,21 +787,21 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
           "displayName": "CreatedAt",
-          "required": true,
-          "typeClasses": []
-        },
-        "currentState": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "CurrentState",
           "required": true,
           "typeClasses": []
         },
@@ -777,21 +885,21 @@
             }
           }
         },
-        "isAutomated": {
-          "dataType": {
-            "type": "boolean"
-          },
-          "description": "",
-          "displayName": "IsAutomated",
-          "required": false,
-          "typeClasses": []
-        },
-        "postId": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "PostId",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "postContent": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "PostContent",
           "required": true,
           "typeClasses": []
         },
@@ -801,15 +909,24 @@
           },
           "description": "",
           "displayName": "PublishedAt",
+          "required": true,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
           "required": false,
           "typeClasses": []
         },
-        "scheduledAt": {
+        "socialState": {
           "dataType": {
-            "type": "timestamp"
+            "type": "string"
           },
           "description": "",
-          "displayName": "ScheduledAt",
+          "displayName": "SocialState",
           "required": true,
           "typeClasses": []
         },
@@ -838,117 +955,109 @@
   },
   "actionTypesFullMetadata": {},
   "interfaceTypes": {
-    "DomainGovernedArtifact": {
+    "gov.DomainGovernedArtifact": {
       "allExtendsInterfaces": [],
       "allLinks": {},
       "allProperties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "allPropertiesV2": {},
-      "apiName": "DomainGovernedArtifact",
-      "description": "Common governed interface for cloud-itonami/app-itonami-kuramori under ADR-2608130100 and ADR-0093.",
+      "apiName": "gov.DomainGovernedArtifact",
+      "description": "Canonical governed artifact interface imported from west-manifest governance-core.",
       "displayName": "DomainGovernedArtifact",
       "extendsInterfaces": [],
       "implementedByObjectTypes": [],
       "links": {},
       "properties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "propertiesV2": {},
-      "rid": "ri.interface.DomainGovernedArtifact"
+      "rid": "ri.interface.gov.DomainGovernedArtifact"
     }
   },
   "objectTypes": {
     "DispatchOrder": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -957,19 +1066,47 @@
       },
       "linkTypes": [
         {
-          "apiName": "dispatchOrders",
+          "apiName": "assignedUnits",
           "cardinality": "MANY",
-          "displayName": "dispatchOrders",
-          "linkTypeRid": "ri.DispatchOrder.assigned-transport-unit.TransportUnit",
+          "displayName": "assignedUnits",
+          "linkTypeRid": "ri.DispatchOrder.dispatch-assigned-to-unit.TransportUnit",
           "objectTypeApiName": "TransportUnit",
           "status": "ACTIVE"
         },
         {
-          "apiName": "governedDecisions",
-          "cardinality": "MANY",
-          "displayName": "governedDecisions",
-          "linkTypeRid": "ri.DispatchOrder.governed-decision.GovernorDecision",
+          "apiName": "governorDecisions",
+          "cardinality": "ONE",
+          "displayName": "governorDecisions",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.GovernorDecision.governor-reviewed-order.DispatchOrder",
           "objectTypeApiName": "GovernorDecision",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "socialPosts",
+          "cardinality": "ONE",
+          "displayName": "socialPosts",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.SocialPost.social-post-linked-to-order.DispatchOrder",
+          "objectTypeApiName": "SocialPost",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "repositoryAnchor",
+          "cardinality": "ONE",
+          "displayName": "repositoryAnchor",
+          "foreignKeyPropertyApiName": "repositoryAnchorId",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.kuramori-warehouse-floor-to-repository-anchor.DispatchOrder",
+          "objectTypeApiName": "gov.RepositoryAnchor",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "canonicalDomain",
+          "cardinality": "ONE",
+          "displayName": "canonicalDomain",
+          "foreignKeyPropertyApiName": "canonicalTargetId",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.kuramori-warehouse-floor-to-canonical-parent.DispatchOrder",
+          "objectTypeApiName": "oac.SekaiShushuDomain",
           "status": "ACTIVE"
         }
       ],
@@ -977,7 +1114,7 @@
         "aliases": [],
         "apiName": "DispatchOrder",
         "datasources": [],
-        "description": "A makespan-balanced dispatch assignment linking a transport unit to a task (putaway, pick, or replenish).",
+        "description": "A makespan-balanced transport order issued by the advisor and admitted or refused by the Governor.",
         "displayName": "Dispatch Order",
         "icon": {
           "color": "#2D72D2",
@@ -987,24 +1124,24 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "createdAt": {
+          "canonicalTargetId": {
             "dataType": {
-              "type": "timestamp"
+              "type": "string"
             },
-            "displayName": "CreatedAt",
-            "rid": "ri.DispatchOrder.createdAt",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.DispatchOrder.canonicalTargetId",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "dispatchedAt": {
+          "createdAt": {
             "dataType": {
               "type": "timestamp"
             },
-            "displayName": "DispatchedAt",
-            "rid": "ri.DispatchOrder.dispatchedAt",
+            "displayName": "CreatedAt",
+            "rid": "ri.DispatchOrder.createdAt",
             "status": {
               "type": "active"
             },
@@ -1071,36 +1208,72 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "governorApproved": {
+          "governorAdmitted": {
             "dataType": {
               "type": "boolean"
             },
-            "displayName": "GovernorApproved",
-            "rid": "ri.DispatchOrder.governorApproved",
+            "displayName": "GovernorAdmitted",
+            "rid": "ri.DispatchOrder.governorAdmitted",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "orderId": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "OrderId",
-            "rid": "ri.DispatchOrder.orderId",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.DispatchOrder.ontologyVerificationState",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "taskType": {
+          "orderCode": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "TaskType",
-            "rid": "ri.DispatchOrder.taskType",
+            "displayName": "OrderCode",
+            "rid": "ri.DispatchOrder.orderCode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "priority": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "Priority",
+            "rid": "ri.DispatchOrder.priority",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "refusalReason": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RefusalReason",
+            "rid": "ri.DispatchOrder.refusalReason",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.DispatchOrder.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1141,7 +1314,7 @@
     "GovernorDecision": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1150,11 +1323,10 @@
       },
       "linkTypes": [
         {
-          "apiName": "governingDispatchOrder",
-          "cardinality": "ONE",
-          "displayName": "governingDispatchOrder",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.DispatchOrder.governed-decision.GovernorDecision",
+          "apiName": "reviewedOrders",
+          "cardinality": "MANY",
+          "displayName": "reviewedOrders",
+          "linkTypeRid": "ri.GovernorDecision.governor-reviewed-order.DispatchOrder",
           "objectTypeApiName": "DispatchOrder",
           "status": "ACTIVE"
         }
@@ -1163,7 +1335,7 @@
         "aliases": [],
         "apiName": "GovernorDecision",
         "datasources": [],
-        "description": "An immutable record of the independent Governor's approval or refusal for a proposed operation.",
+        "description": "An immutable record of the Governor's admission or refusal of an advisor-proposed action.",
         "displayName": "Governor Decision",
         "icon": {
           "color": "#2D72D2",
@@ -1173,12 +1345,24 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "advisorConfidence": {
+          "admitted": {
             "dataType": {
-              "type": "double"
+              "type": "boolean"
             },
-            "displayName": "AdvisorConfidence",
-            "rid": "ri.GovernorDecision.advisorConfidence",
+            "displayName": "Admitted",
+            "rid": "ri.GovernorDecision.admitted",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.GovernorDecision.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1209,12 +1393,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "decisionId": {
+          "decisionCode": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "DecisionId",
-            "rid": "ri.GovernorDecision.decisionId",
+            "displayName": "DecisionCode",
+            "rid": "ri.GovernorDecision.decisionCode",
             "status": {
               "type": "active"
             },
@@ -1269,24 +1453,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "outcome": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "Outcome",
-            "rid": "ri.GovernorDecision.outcome",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.GovernorDecision.ontologyVerificationState",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "refusalReason": {
+          "refusalCategory": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "RefusalReason",
-            "rid": "ri.GovernorDecision.refusalReason",
+            "displayName": "RefusalCategory",
+            "rid": "ri.GovernorDecision.refusalCategory",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.GovernorDecision.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1327,7 +1523,7 @@
     "InventoryItem": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1336,28 +1532,20 @@
       },
       "linkTypes": [
         {
-          "apiName": "inventoryItems",
+          "apiName": "storedItems",
           "cardinality": "MANY",
-          "displayName": "inventoryItems",
-          "linkTypeRid": "ri.InventoryItem.stored-in-slot.StorageSlot",
+          "displayName": "storedItems",
+          "linkTypeRid": "ri.InventoryItem.inventory-stored-in-slot.StorageSlot",
           "objectTypeApiName": "StorageSlot",
           "status": "ACTIVE"
         },
         {
-          "apiName": "slottingAssignments",
-          "cardinality": "MANY",
-          "displayName": "slottingAssignments",
-          "linkTypeRid": "ri.InventoryItem.slotting-assignment.StorageSlot",
-          "objectTypeApiName": "StorageSlot",
-          "status": "ACTIVE"
-        },
-        {
-          "apiName": "hazmatTransportUnit",
+          "apiName": "storageSlot",
           "cardinality": "ONE",
-          "displayName": "hazmatTransportUnit",
+          "displayName": "storageSlot",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.TransportUnit.hazmat-transport-link.InventoryItem",
-          "objectTypeApiName": "TransportUnit",
+          "linkTypeRid": "ri.StorageSlot.slot-occupied-by-item.InventoryItem",
+          "objectTypeApiName": "StorageSlot",
           "status": "ACTIVE"
         }
       ],
@@ -1365,7 +1553,7 @@
         "aliases": [],
         "apiName": "InventoryItem",
         "datasources": [],
-        "description": "A stock-keeping unit tracked in the warehouse, with velocity and hazmat attributes driving slotting and putaway.",
+        "description": "A stock-keeping unit tracked on the warehouse floor with ABC velocity classification.",
         "displayName": "Inventory Item",
         "icon": {
           "color": "#2D72D2",
@@ -1375,6 +1563,18 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.InventoryItem.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1435,24 +1635,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "hazmatClass": {
+          "hazmatFlag": {
             "dataType": {
-              "type": "string"
+              "type": "boolean"
             },
-            "displayName": "HazmatClass",
-            "rid": "ri.InventoryItem.hazmatClass",
+            "displayName": "HazmatFlag",
+            "rid": "ri.InventoryItem.hazmatFlag",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "lastPickAt": {
+          "lastCountedAt": {
             "dataType": {
               "type": "timestamp"
             },
-            "displayName": "LastPickAt",
-            "rid": "ri.InventoryItem.lastPickAt",
+            "displayName": "LastCountedAt",
+            "rid": "ri.InventoryItem.lastCountedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.InventoryItem.ontologyVerificationState",
             "status": {
               "type": "active"
             },
@@ -1471,12 +1683,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "skuCode": {
+          "repositoryAnchorId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "SkuCode",
-            "rid": "ri.InventoryItem.skuCode",
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.InventoryItem.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "sku": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Sku",
+            "rid": "ri.InventoryItem.sku",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "unitWeightKg": {
+            "dataType": {
+              "type": "double"
+            },
+            "displayName": "UnitWeightKg",
+            "rid": "ri.InventoryItem.unitWeightKg",
             "status": {
               "type": "active"
             },
@@ -1507,12 +1743,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "velocityScore": {
+          "velocityClass": {
             "dataType": {
-              "type": "double"
+              "type": "string"
             },
-            "displayName": "VelocityScore",
-            "rid": "ri.InventoryItem.velocityScore",
+            "displayName": "VelocityClass",
+            "rid": "ri.InventoryItem.velocityClass",
             "status": {
               "type": "active"
             },
@@ -1529,19 +1765,28 @@
     "SocialPost": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
           "propertiesV2": {}
         }
       },
-      "linkTypes": [],
+      "linkTypes": [
+        {
+          "apiName": "linkedOrders",
+          "cardinality": "MANY",
+          "displayName": "linkedOrders",
+          "linkTypeRid": "ri.SocialPost.social-post-linked-to-order.DispatchOrder",
+          "objectTypeApiName": "DispatchOrder",
+          "status": "ACTIVE"
+        }
+      ],
       "objectType": {
         "aliases": [],
         "apiName": "SocialPost",
         "datasources": [],
-        "description": "A social media post managed through the kuramori social state machine, tracked for lifecycle transitions.",
+        "description": "A state-machine-governed social media artifact emitted by the warehouse floor for external communication.",
         "displayName": "Social Post",
         "icon": {
           "color": "#2D72D2",
@@ -1551,24 +1796,24 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "createdAt": {
+          "canonicalTargetId": {
             "dataType": {
-              "type": "timestamp"
+              "type": "string"
             },
-            "displayName": "CreatedAt",
-            "rid": "ri.SocialPost.createdAt",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.SocialPost.canonicalTargetId",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "currentState": {
+          "createdAt": {
             "dataType": {
-              "type": "string"
+              "type": "timestamp"
             },
-            "displayName": "CurrentState",
-            "rid": "ri.SocialPost.currentState",
+            "displayName": "CreatedAt",
+            "rid": "ri.SocialPost.createdAt",
             "status": {
               "type": "active"
             },
@@ -1623,24 +1868,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isAutomated": {
+          "ontologyVerificationState": {
             "dataType": {
-              "type": "boolean"
+              "type": "string"
             },
-            "displayName": "IsAutomated",
-            "rid": "ri.SocialPost.isAutomated",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.SocialPost.ontologyVerificationState",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "postId": {
+          "postContent": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "PostId",
-            "rid": "ri.SocialPost.postId",
+            "displayName": "PostContent",
+            "rid": "ri.SocialPost.postContent",
             "status": {
               "type": "active"
             },
@@ -1659,12 +1904,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "scheduledAt": {
+          "repositoryAnchorId": {
             "dataType": {
-              "type": "timestamp"
+              "type": "string"
             },
-            "displayName": "ScheduledAt",
-            "rid": "ri.SocialPost.scheduledAt",
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.SocialPost.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "socialState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "SocialState",
+            "rid": "ri.SocialPost.socialState",
             "status": {
               "type": "active"
             },
@@ -1705,7 +1962,7 @@
     "StorageSlot": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1718,16 +1975,15 @@
           "cardinality": "ONE",
           "displayName": "storageSlot",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.InventoryItem.stored-in-slot.StorageSlot",
+          "linkTypeRid": "ri.InventoryItem.inventory-stored-in-slot.StorageSlot",
           "objectTypeApiName": "InventoryItem",
           "status": "ACTIVE"
         },
         {
-          "apiName": "slottedInventoryItem",
-          "cardinality": "ONE",
-          "displayName": "slottedInventoryItem",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.InventoryItem.slotting-assignment.StorageSlot",
+          "apiName": "occupyingItems",
+          "cardinality": "MANY",
+          "displayName": "occupyingItems",
+          "linkTypeRid": "ri.StorageSlot.slot-occupied-by-item.InventoryItem",
           "objectTypeApiName": "InventoryItem",
           "status": "ACTIVE"
         }
@@ -1736,7 +1992,7 @@
         "aliases": [],
         "apiName": "StorageSlot",
         "datasources": [],
-        "description": "A physical location in the racking system, assigned an ABC velocity class for slotting decisions.",
+        "description": "A physical location in the racking system assigned by the slotting engine.",
         "displayName": "Storage Slot",
         "icon": {
           "color": "#2D72D2",
@@ -1746,6 +2002,30 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "aisle": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Aisle",
+            "rid": "ri.StorageSlot.aisle",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.StorageSlot.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1818,36 +2098,60 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "lastSlottingAt": {
+          "occupancyPercent": {
             "dataType": {
-              "type": "timestamp"
+              "type": "double"
             },
-            "displayName": "LastSlottingAt",
-            "rid": "ri.StorageSlot.lastSlottingAt",
+            "displayName": "OccupancyPercent",
+            "rid": "ri.StorageSlot.occupancyPercent",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "occupancyStatus": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "OccupancyStatus",
-            "rid": "ri.StorageSlot.occupancyStatus",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.StorageSlot.ontologyVerificationState",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "slotId": {
+          "replenishThreshold": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "ReplenishThreshold",
+            "rid": "ri.StorageSlot.replenishThreshold",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "SlotId",
-            "rid": "ri.StorageSlot.slotId",
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.StorageSlot.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "slotCode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "SlotCode",
+            "rid": "ri.StorageSlot.slotCode",
             "status": {
               "type": "active"
             },
@@ -1877,18 +2181,6 @@
             },
             "typeClasses": [],
             "visibility": "NORMAL"
-          },
-          "velocityClass": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "VelocityClass",
-            "rid": "ri.StorageSlot.velocityClass",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
           }
         },
         "rid": "ri.StorageSlot",
@@ -1900,7 +2192,7 @@
     "TransportUnit": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1909,20 +2201,12 @@
       },
       "linkTypes": [
         {
-          "apiName": "assignedDispatchOrders",
+          "apiName": "dispatchOrders",
           "cardinality": "ONE",
-          "displayName": "assignedDispatchOrders",
+          "displayName": "dispatchOrders",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.DispatchOrder.assigned-transport-unit.TransportUnit",
+          "linkTypeRid": "ri.DispatchOrder.dispatch-assigned-to-unit.TransportUnit",
           "objectTypeApiName": "DispatchOrder",
-          "status": "ACTIVE"
-        },
-        {
-          "apiName": "hazmatItems",
-          "cardinality": "MANY",
-          "displayName": "hazmatItems",
-          "linkTypeRid": "ri.TransportUnit.hazmat-transport-link.InventoryItem",
-          "objectTypeApiName": "InventoryItem",
           "status": "ACTIVE"
         }
       ],
@@ -1930,8 +2214,8 @@
         "aliases": [],
         "apiName": "TransportUnit",
         "datasources": [],
-        "description": "A physical AGV or AMR robot on the warehouse floor, tracked by the governor for dispatch eligibility.",
-        "displayName": "Transport Unit (AGV/AMR)",
+        "description": "An AGV or AMR robot in the fleet responsible for moving goods between zones.",
+        "displayName": "Transport Unit",
         "icon": {
           "color": "#2D72D2",
           "name": "cube",
@@ -1940,12 +2224,24 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "batteryLevel": {
+          "batteryLevelPercent": {
             "dataType": {
               "type": "double"
             },
-            "displayName": "BatteryLevel",
-            "rid": "ri.TransportUnit.batteryLevel",
+            "displayName": "BatteryLevelPercent",
+            "rid": "ri.TransportUnit.batteryLevelPercent",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.TransportUnit.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1958,6 +2254,18 @@
             },
             "displayName": "CreatedAt",
             "rid": "ri.TransportUnit.createdAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "currentZone": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CurrentZone",
+            "rid": "ri.TransportUnit.currentZone",
             "status": {
               "type": "active"
             },
@@ -2012,36 +2320,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "hazmatCertified": {
+          "isAvailable": {
             "dataType": {
               "type": "boolean"
             },
-            "displayName": "HazmatCertified",
-            "rid": "ri.TransportUnit.hazmatCertified",
+            "displayName": "IsAvailable",
+            "rid": "ri.TransportUnit.isAvailable",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "lastDispatchedAt": {
+          "lastMaintenanceAt": {
             "dataType": {
               "type": "timestamp"
             },
-            "displayName": "LastDispatchedAt",
-            "rid": "ri.TransportUnit.lastDispatchedAt",
+            "displayName": "LastMaintenanceAt",
+            "rid": "ri.TransportUnit.lastMaintenanceAt",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "unitId": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "UnitId",
-            "rid": "ri.TransportUnit.unitId",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.TransportUnit.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.TransportUnit.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -2090,54 +2410,176 @@
         "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
+    },
+    "gov.RepositoryAnchor": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "kuramoriWarehouseFloorGovernedRecords",
+          "cardinality": "MANY",
+          "displayName": "kuramoriWarehouseFloorGovernedRecords",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.kuramori-warehouse-floor-to-repository-anchor.DispatchOrder",
+          "objectTypeApiName": "DispatchOrder",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "gov.RepositoryAnchor",
+        "datasources": [],
+        "displayName": "Repository Anchor",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "repoId",
+        "properties": {
+          "org": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Owned Organization",
+            "rid": "ri.gov.RepositoryAnchor.org",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repoId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Repository ID",
+            "rid": "ri.gov.RepositoryAnchor.repoId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "verificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Verification State",
+            "rid": "ri.gov.RepositoryAnchor.verificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.gov.RepositoryAnchor",
+        "status": "ACTIVE",
+        "titleProperty": "repoId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "oac.SekaiShushuDomain": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "kuramoriWarehouseFloorDomainItems",
+          "cardinality": "MANY",
+          "displayName": "kuramoriWarehouseFloorDomainItems",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.kuramori-warehouse-floor-to-canonical-parent.DispatchOrder",
+          "objectTypeApiName": "DispatchOrder",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "oac.SekaiShushuDomain",
+        "datasources": [],
+        "displayName": "Sekai Shushu Domain",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "domainId",
+        "properties": {
+          "canonicalCode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Code",
+            "rid": "ri.oac.SekaiShushuDomain.canonicalCode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "domainId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Parent ID",
+            "rid": "ri.oac.SekaiShushuDomain.domainId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.oac.SekaiShushuDomain",
+        "status": "ACTIVE",
+        "titleProperty": "domainId"
+      },
+      "sharedPropertyTypeMapping": {}
     }
   },
   "ontology": {
     "apiName": "cloudItonamiAppItonamiKuramori",
-    "description": "Governed ontology for AGV/AMR warehouse intralogistics — fleet dispatch, slotting, putaway/picking, and hazmat segregation under an independent Governor.",
-    "displayName": "Kuramori Warehouse Intralogistics Ontology",
+    "description": "Governed ontology for AGV/AMR intralogistics — slotting, putaway, picking, and dispatch under an independent Governor that can refuse advisor decisions.",
+    "displayName": "Kuramori Warehouse Floor Ontology",
     "rid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-kuramori-v1"
   },
   "queryTypes": {},
   "sharedPropertyTypes": {
-    "egressPermitted": {
-      "apiName": "egressPermitted",
+    "gov.egressPermitted": {
+      "apiName": "gov.egressPermitted",
       "dataType": {
         "type": "boolean"
       },
-      "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-      "displayName": "Egress Permitted",
-      "rid": "ri.spt.egressPermitted",
+      "displayName": "gov.egressPermitted",
+      "rid": "ri.spt.gov.egressPermitted",
       "typeClasses": []
     },
-    "executionMode": {
-      "apiName": "executionMode",
+    "gov.executionMode": {
+      "apiName": "gov.executionMode",
       "dataType": {
         "type": "string"
       },
-      "description": "Palantir OSDK governed execution mode.",
-      "displayName": "Execution Mode",
-      "rid": "ri.spt.executionMode",
+      "displayName": "gov.executionMode",
+      "rid": "ri.spt.gov.executionMode",
       "typeClasses": []
     },
-    "governanceStatus": {
-      "apiName": "governanceStatus",
+    "gov.governanceStatus": {
+      "apiName": "gov.governanceStatus",
       "dataType": {
         "type": "string"
       },
-      "description": "Fail-closed OSDK governance state.",
-      "displayName": "Governance Status",
-      "rid": "ri.spt.governanceStatus",
+      "displayName": "gov.governanceStatus",
+      "rid": "ri.spt.gov.governanceStatus",
       "typeClasses": []
     },
-    "validationDigest": {
-      "apiName": "validationDigest",
+    "gov.validationDigest": {
+      "apiName": "gov.validationDigest",
       "dataType": {
         "type": "string"
       },
-      "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-      "displayName": "Validation Digest",
-      "rid": "ri.spt.validationDigest",
+      "displayName": "gov.validationDigest",
+      "rid": "ri.spt.gov.validationDigest",
       "typeClasses": []
     }
   },

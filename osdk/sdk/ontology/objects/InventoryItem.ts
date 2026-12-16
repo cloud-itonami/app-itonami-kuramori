@@ -2,7 +2,6 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { StorageSlot } from './StorageSlot.js';
-import type { TransportUnit } from './TransportUnit.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,26 +17,35 @@ import type {
 
 export namespace InventoryItem {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'hazmatClass'
-    | 'lastPickAt'
+    | 'hazmatFlag'
+    | 'lastCountedAt'
+    | 'ontologyVerificationState'
     | 'quantityOnHand'
-    | 'skuCode'
+    | 'repositoryAnchorId'
+    | 'sku'
+    | 'unitWeightKg'
     | 'updatedAt'
     | 'validationDigest'
-    | 'velocityScore';
+    | 'velocityClass';
 
   export interface Links {
-    readonly hazmatTransportUnit: $SingleLinkAccessor<TransportUnit>;
-    readonly inventoryItems: StorageSlot.ObjectSet;
-    readonly slottingAssignments: StorageSlot.ObjectSet;
+    readonly storageSlot: $SingleLinkAccessor<StorageSlot>;
+    readonly storedItems: StorageSlot.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -71,15 +79,21 @@ export namespace InventoryItem {
     /**
      *   property status: active
      *
-     *   display name: 'HazmatClass'
+     *   display name: 'HazmatFlag'
      */
-    readonly hazmatClass: $PropType['string'] | undefined;
+    readonly hazmatFlag: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'LastPickAt'
+     *   display name: 'LastCountedAt'
      */
-    readonly lastPickAt: $PropType['timestamp'] | undefined;
+    readonly lastCountedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -89,9 +103,21 @@ export namespace InventoryItem {
     /**
      *   property status: active
      *
-     *   display name: 'SkuCode'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly skuCode: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'Sku'
+     */
+    readonly sku: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'UnitWeightKg'
+     */
+    readonly unitWeightKg: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
@@ -107,9 +133,9 @@ export namespace InventoryItem {
     /**
      *   property status: active
      *
-     *   display name: 'VelocityScore'
+     *   display name: 'VelocityClass'
      */
-    readonly velocityScore: $PropType['double'] | undefined;
+    readonly velocityClass: $PropType['string'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -140,7 +166,7 @@ export interface InventoryItem extends $ObjectTypeDefinition {
     strictProps: InventoryItem.StrictProps;
     requiredProps: 'entityId';
     apiName: 'InventoryItem';
-    description: 'A stock-keeping unit tracked in the warehouse, with velocity and hazmat attributes driving slotting and putaway.';
+    description: 'A stock-keeping unit tracked on the warehouse floor with ABC velocity classification.';
     displayName: 'Inventory Item';
     icon: {
       type: 'blueprint';
@@ -149,20 +175,25 @@ export interface InventoryItem extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      hazmatTransportUnit: $ObjectMetadata.Link<TransportUnit, false>;
-      inventoryItems: $ObjectMetadata.Link<StorageSlot, true>;
-      slottingAssignments: $ObjectMetadata.Link<StorageSlot, true>;
+      storageSlot: $ObjectMetadata.Link<StorageSlot, false>;
+      storedItems: $ObjectMetadata.Link<StorageSlot, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -196,15 +227,21 @@ export interface InventoryItem extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'HazmatClass'
+       *   display name: 'HazmatFlag'
        */
-      hazmatClass: $PropertyDef<'string', 'nullable', 'single'>;
+      hazmatFlag: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'LastPickAt'
+       *   display name: 'LastCountedAt'
        */
-      lastPickAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      lastCountedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -214,9 +251,21 @@ export interface InventoryItem extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'SkuCode'
+       *   display name: 'RepositoryAnchorId'
        */
-      skuCode: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'Sku'
+       */
+      sku: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'UnitWeightKg'
+       */
+      unitWeightKg: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -232,9 +281,9 @@ export interface InventoryItem extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'VelocityScore'
+       *   display name: 'VelocityClass'
        */
-      velocityScore: $PropertyDef<'double', 'nullable', 'single'>;
+      velocityClass: $PropertyDef<'string', 'nullable', 'single'>;
     };
     rid: 'ri.InventoryItem';
     status: 'ACTIVE';
