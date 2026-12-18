@@ -3,6 +3,8 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, it } from "node:test";
 import { ACTION_BINDINGS, CROSS_ONTOLOGY_MODE, ONTOLOGY_RID, type ActionApiName } from "./constants.mts";
+import { isDomainRouted } from "./domain-bridge.mts";
+import { DOMAIN_PERMIT_CASES } from "./domain-fixtures.mts";
 import { computeValidationDigest, createDomainOsdkRuntime, getSchemaSummary } from "./runtime.mts";
 
 const osdkDir = import.meta.dirname;
@@ -77,6 +79,8 @@ describe("cloud-itonami/app-itonami-kuramori Palantir OSDK & Kotoba OaC", () => 
       executionMode: "VALIDATE_ONLY",
       governanceStatus: "admitted",
       createdAt: "2026-12-15T00:00:00.000Z",
+      // Domain-routed actions are decided by the real .cljk governor (domain-bridge.mts).
+      ...(isDomainRouted(firstAction) ? { domainRequest: DOMAIN_PERMIT_CASES[firstAction] } : {}),
     };
     const digest = computeValidationDigest(payload);
     payload.validationDigest = digest;
