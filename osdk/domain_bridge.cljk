@@ -1,0 +1,119 @@
+(ns kuramori.osdk.domain-bridge
+  "Domain-direct bridge for osdk/runtime.mts (AWAI-4489, codex:robotics-factory-warehouse-oac W1).
+
+  The OSDK runtime spawns this script on the kbb SCI engine with `src` on the
+  classpath, writes one JSON request to stdin and reads one JSON verdict from
+  stdout. Every decision below is made by the repo's own domain code: the
+  Warehouse Robotics Governor (`kuramori.governor/check`) over the seeded
+  MemStore (`kuramori.store/seed-db`), and the social_post membrane
+  (`kuramori.cells.social-post.state-machine`). Nothing here re-derives a
+  rule; it only maps the OSDK action to the domain op and the JSON payload to
+  the EDN shapes the domain already takes.
+
+  Request:  {\"action\": <OSDK action api name>, \"request\": {...}}
+  Verdict:  {\"domain\": ns/fn, \"decision\": \"permit\"|\"escalate\"|\"deny\",
+             \"violations\": [{\"rule\" .. \"detail\" ..}], \"facts\": {...}}"
+  (:require [kuramori.governor :as governor]
+            [kuramori.store :as store]
+            [kuramori.methods.agv-amr :as agv]
+            [kuramori.cells.social-post.state-machine :as social]))
+
+(defn- kw
+  "\"fleet/dispatch\" or \":fleet/dispatch\" -> :fleet/dispatch; nil stays nil."
+  [s]
+  (when (some? s)
+    (let [t (str s)]
+      (keyword (if (= ":" (subs t 0 1)) (subs t 1) t)))))
+
+(defn- kw-name [k] (if (keyword? k) (subs (str k) 1) (str k)))
+
+(def action->op
+  "OSDK action -> governor op. Fixed here so a caller cannot pick a softer op."
+  {"dispatch-transport-order" :fleet/dispatch
+   "initiate-putaway"         :putaway/commit
+   "reassign-slotting"        :slotting/plan})
+
+(defn- coerce-placement [{:keys [sku slot]}]
+  {:sku  (cond-> sku
+           (:temp sku)   (update :temp kw)
+           (:hazmat sku) (update :hazmat kw))
+   :slot (cond-> slot
+           (:temps slot)          (update :temps #(set (map kw %)))
+           (:segregate-from slot) (update :segregate-from #(set (map kw %))))})
+
+(defn- coerce-proposal [op proposal]
+  (let [value (:value proposal)]
+    (cond-> (assoc proposal :stake (or (kw (:stake proposal)) op))
+      (:placements value) (update-in [:value :placements] #(mapv coerce-placement %)))))
+
+(defn- seeded-store
+  "The domain's own deterministic store, plus the caller's commissioning
+  checklist and (optionally) a floor override built through the capability
+  library's own vehicle constructor."
+  [subject {:keys [assessment-checklist floor]}]
+  (let [db (store/seed-db)]
+    (when (seq floor)
+      (let [base (or (store/floor db subject) {:id subject})
+            vehicle (when-let [v (:vehicle floor)] (agv/make-vehicle :amr v))]
+        (store/commit-record! db {:effect :floor/upsert
+                                  :value (cond-> (merge base (dissoc floor :vehicle) {:id subject})
+                                           vehicle (assoc :vehicle vehicle))})))
+    (when (seq assessment-checklist)
+      (store/commit-record! db {:effect :commissioning-assessment/set
+                                :path [subject]
+                                :payload {:checklist (set (map kw assessment-checklist))}}))
+    db))
+
+(defn- governor-verdict [op req]
+  (let [subject (:subject req)
+        db (seeded-store subject req)
+        ctx {:actor-id "osdk-runtime" :actor-role :warehouse-supervisor :phase 3}
+        v (governor/check {:op op :subject subject} ctx (coerce-proposal op (:proposal req)) db)]
+    {:domain "kuramori.governor/check"
+     :decision (cond (:hard? v) "deny" (:escalate? v) "escalate" :else "permit")
+     :violations (mapv (fn [{:keys [rule detail]}] {:rule (kw-name rule) :detail detail}) (:violations v))
+     :facts {:op (kw-name op) :subject subject :hardHeld (:hard? v)
+             :highStakes (:high-stakes? v) :confidence (:confidence v)}}))
+
+(defn- refusal-record-verdict
+  "A GovernorDecision refusal may only be recorded when the governor really
+  holds the proposal. A clean proposal cannot be booked as a refusal."
+  [req]
+  (let [op (kw (:op req))]
+    (if-not (contains? (set (vals action->op)) op)
+      {:domain "kuramori.governor/check" :decision "deny"
+       :violations [{:rule "unknown-op" :detail (str "governor op " (pr-str (:op req)) " is not governed")}]}
+      (let [v (governor-verdict op req)]
+        (if (= "deny" (:decision v))
+          (assoc v :decision "permit" :violations []
+                 :facts (assoc (:facts v) :refusalRules (mapv :rule (:violations v))))
+          (assoc v :decision "deny"
+                 :violations [{:rule "no-governor-refusal"
+                               :detail "the governor does not hold this proposal; a refusal cannot be recorded"}]))))))
+
+(defn- social-verdict [raw-request]
+  (let [out (get (social/transition-to-drafted raw-request) "cell_state")]
+    {:domain "kuramori.cells.social-post.state-machine/transition-to-drafted"
+     :decision (if (= (get out "phase") social/phase-drafted) "permit" "deny")
+     :violations (if (= (get out "phase") social/phase-refused)
+                   [{:rule "social-post-refused" :detail (get out "refusal")}]
+                   [])
+     :facts {:phase (get out "phase")}}))
+
+(defn verdict [action raw-request]
+  (let [req (js->clj raw-request :keywordize-keys true)]
+    (cond
+      (contains? action->op action) (governor-verdict (action->op action) req)
+      (= action "record-governor-refusal") (refusal-record-verdict req)
+      (= action "transition-social-state") (social-verdict (js->clj raw-request))
+      :else {:domain "none" :decision "deny"
+             :violations [{:rule "unrouted-action" :detail (str action " has no domain route")}]})))
+
+(let [fs (js/require "fs")
+      input (js/JSON.parse (.readFileSync fs 0 "utf8"))
+      out (try
+            (verdict (.-action input) (or (.-request input) #js {}))
+            (catch :default e
+              {:domain "error" :decision "deny"
+               :violations [{:rule "domain-exception" :detail (str (.-message e))}]}))]
+  (println (js/JSON.stringify (clj->js out))))

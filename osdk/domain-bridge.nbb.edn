@@ -1,0 +1,4 @@
+;; Engine config for osdk/domain_bridge.cljk: repo sources only, no :deps, so the
+;; bridge never resolves or downloads anything (Green-Cross egress-off). The kotoba
+;; stdlib comes from the pinned KBB_HOME checkout via --classpath.
+{:paths ["../src"]}

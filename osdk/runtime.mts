@@ -15,6 +15,7 @@ import {
   type ActionApiName,
   type ExecutionMode,
 } from "./constants.mts";
+import { invokeDomain, isDomainRouted, type DomainDecision } from "./domain-bridge.mts";
 import { $Actions, $Interfaces, $Objects, $ontologyRid } from "./sdk/dist/index.js";
 
 const osdkDir = import.meta.dirname;
@@ -52,6 +53,13 @@ export interface ActionReceipt {
   readonly validationDigest: string;
   readonly egressPermitted: boolean;
   readonly recordedAt: string;
+  /** Present when the action is decided by the repo's own .cljk domain code (osdk/domain-bridge.mts). */
+  readonly domainGovernor?: {
+    readonly domain: string;
+    readonly decision: DomainDecision;
+    readonly verdictDigest: string;
+    readonly facts?: Record<string, unknown>;
+  };
 }
 
 export interface OsdkActionResult {
@@ -73,7 +81,18 @@ export function assertGreenCrossSafe(params: Record<string, unknown>): void {
   if (params.egressPermitted === true) {
     throw new Error(`Green-Cross violation (${GREEN_CROSS_ADR}): egressPermitted=true rejected fail-closed`);
   }
+  assertNoCredentials(params);
+}
+
+/** ADR-0093 scan, recursive: a nested domainRequest is checked like a top-level parameter. */
+function assertNoCredentials(params: Record<string, unknown>): void {
   for (const [k, v] of Object.entries(params)) {
+    if (v !== null && typeof v === "object") {
+      for (const item of Array.isArray(v) ? v : [v]) {
+        if (item !== null && typeof item === "object") assertNoCredentials(item as Record<string, unknown>);
+        else if (typeof item === "string") assertNoCredentials({ [k]: item });
+      }
+    }
     if (FORBIDDEN_CREDENTIAL_KEYS.has(k.toLowerCase())) {
       throw new Error(`Credential Cards violation (${CREDENTIAL_CARDS_ADR}): forbidden key "${k}"`);
     }
@@ -127,6 +146,37 @@ export function createDomainOsdkRuntime() {
       return { ok: false, reason: `Duplicate ${binding.objectType} primary key: ${pkVal}` };
     }
 
+    // Domain-direct: routed actions are decided by the repo's real .cljk domain
+    // code and Governor, in both VALIDATE_ONLY and VALIDATE_AND_EXECUTE. A missing
+    // request, an unavailable engine or a deny verdict refuses fail-closed.
+    let domainGovernor: ActionReceipt["domainGovernor"];
+    if (isDomainRouted(actionApiName)) {
+      let domainRequest = params.domainRequest;
+      if (typeof domainRequest === "string") {
+        try {
+          domainRequest = JSON.parse(domainRequest);
+        } catch {
+          return { ok: false, reason: "domainRequest is not valid JSON" };
+        }
+      }
+      if (domainRequest === undefined || domainRequest === null) {
+        return { ok: false, reason: `Missing domainRequest for domain-governed action ${actionApiName}` };
+      }
+      const bridged = invokeDomain(actionApiName, domainRequest);
+      if (!bridged.ok) return { ok: false, reason: bridged.reason };
+      const { verdict } = bridged;
+      if (verdict.decision === "deny") {
+        const rules = verdict.violations.map((v) => v.rule).join(", ") || "unspecified";
+        return { ok: false, reason: `Domain governor refused (${verdict.domain}): ${rules}` };
+      }
+      domainGovernor = {
+        domain: verdict.domain,
+        decision: verdict.decision,
+        verdictDigest: bridged.verdictDigest,
+        ...(verdict.facts ? { facts: verdict.facts } : {}),
+      };
+    }
+
     const receipt: ActionReceipt = {
       actionApiName,
       objectType: binding.objectType,
@@ -135,6 +185,7 @@ export function createDomainOsdkRuntime() {
       validationDigest: expectedDigest,
       egressPermitted: false,
       recordedAt: new Date().toISOString(),
+      ...(domainGovernor ? { domainGovernor } : {}),
     };
 
     if (mode === "VALIDATE_ONLY") {
@@ -148,7 +199,8 @@ export function createDomainOsdkRuntime() {
       egressPermitted: false,
       executionMode: mode,
       validationDigest: expectedDigest,
-      governanceStatus: "recorded",
+      governanceStatus: domainGovernor?.decision === "escalate" ? "escalated-human-review" : domainGovernor ? "domain-admitted" : "recorded",
+      ...(domainGovernor ? { domainGovernor } : {}),
       updatedAt: receipt.recordedAt,
     };
     store.set(pkVal, record);
